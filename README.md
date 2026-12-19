@@ -16,7 +16,9 @@ Mobile-first Padelworx Summer League portal.
 - Only confirmed results count towards the group leaderboards. Each group-stage team pairing can have one recorded match.
 - Admins can review disputed results and correct match dates/scores.
 - Admin-only exports: full JSON backup (including results), team-roster CSV and match-results CSV.
-- Overview contains the registration/management panels; Leaderboard, Results and Rules show only their own page content.
+- The Playoffs tab explains the two-bracket knockout format: 16-team Main Championship (top 8 per group) and 18-team Backdraw/Plate (two preliminary play-in matches, then a 16-team bracket).
+- The Playoffs page is currently a format preview. Official bracket generation, playoff score entry and automatic advancement are a later implementation phase.
+- Overview contains the registration/management panels; Leaderboard, Results, Playoffs and Rules show only their own page content.
 
 ## Supabase setup
 1. Complete the original setup in [supabase/setup.sql](supabase/setup.sql).
