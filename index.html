@@ -96,6 +96,23 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
   .brand-logo{width:104px}
 }
 
+
+.remember-control{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:1px 0 3px}
+.remember-control label{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13px;font-weight:700}
+.remember-control input[type="checkbox"]{display:inline-block;width:18px;height:18px;margin:0;accent-color:var(--navy)}
+.remember-control span{font-size:11px;color:var(--muted)}
+.team-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.team-directory-card{min-width:0;border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px}
+.team-directory-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.team-directory-card h3{color:var(--navy);font-size:16px;line-height:1.25;margin:0;overflow-wrap:anywhere}
+.team-directory-group{font-size:12px;color:var(--muted);margin-top:5px}
+.team-directory-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.team-directory-player{min-width:0;background:#f8f9fc;border:1px solid #edf0f6;border-radius:9px;padding:9px}
+.team-directory-player span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+.team-directory-player strong{display:block;margin-top:3px;font-size:12px;overflow-wrap:anywhere}
+@media(max-width:780px){.team-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.team-directory-grid{grid-template-columns:minmax(0,1fr)}}
+
 </style>
 </head>
 <body>
@@ -108,6 +125,7 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
   <form id="login-form" class="auth-form">
    <label>Email address<input type="email" id="login-email" autocomplete="email" required placeholder="you@example.com"></label>
    <label>Password<input type="password" id="login-password" autocomplete="current-password" required minlength="8" placeholder="Your password"></label>
+   <div class="remember-control"><label for="remember-me"><input type="checkbox" id="remember-me"> Remember me on this device</label><span>Your password is never stored by Padelworx.</span></div>
    <button class="secondary" type="submit">Sign in</button>
    <button class="soft" type="button" id="forgot-password">Forgot password?</button>
   </form>
@@ -186,6 +204,15 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
    <div class="stat"><strong>2</strong><span>Players per team</span></div>
   </div>
   <section class="section panel"><div class="section-head"><h2>League setup</h2><span class="muted">Self-managed matches</span></div><p>Teams arrange their own matches with opponents in their allocated group. There are no app-generated fixtures. After playing, one player submits the date and three set scores; the opposing team confirms or disputes the result.</p></section>
+
+  <section class="section panel" id="team-directory-panel">
+   <div class="section-head">
+    <div><h2>Registered teams</h2><p class="muted">See team names, registered player names and group allocations. This directory is visible to signed-in league members.</p></div>
+    <button type="button" class="soft" id="refresh-team-directory">Refresh</button>
+   </div>
+   <p id="team-directory-status" class="muted" role="status" aria-live="polite">Loading registered teams...</p>
+   <div id="team-directory-content" class="team-directory-grid"><div class="empty">Registered teams will appear here.</div></div>
+  </section>
  </section>
 
  <section class="view" id="view-leaderboard" hidden>
@@ -346,8 +373,57 @@ const hasConfig = !!(
   !config.url.includes("YOUR-PROJECT-REF") &&
   !config.anonKey.includes("YOUR_SUPABASE_")
 );
+const storedRememberChoice = (() => {
+  try {
+    const saved = window.localStorage.getItem("padelworx-remember-session");
+    return saved === null ? true : saved === "true";
+  } catch {
+    return false;
+  }
+})();
+let rememberLogin = storedRememberChoice;
+
+if (!rememberLogin && hasConfig) {
+  try {
+    const projectRef = new URL(config.url).hostname.split(".")[0];
+    window.localStorage.removeItem("sb-" + projectRef + "-auth-token");
+  } catch {}
+}
+
+const authStorage = {
+  async getItem(key) {
+    try {
+      const storage = rememberLogin ? window.localStorage : window.sessionStorage;
+      return storage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  async setItem(key, value) {
+    try {
+      const primary = rememberLogin ? window.localStorage : window.sessionStorage;
+      const secondary = rememberLogin ? window.sessionStorage : window.localStorage;
+      primary.setItem(key, value);
+      secondary.removeItem(key);
+    } catch (error) {
+      console.warn("Padelworx could not save the sign-in session:", error);
+    }
+  },
+  async removeItem(key) {
+    try { window.localStorage.removeItem(key); } catch {}
+    try { window.sessionStorage.removeItem(key); } catch {}
+  }
+};
+
 const client = hasConfig && window.supabase?.createClient
-  ? window.supabase.createClient(config.url, config.anonKey)
+  ? window.supabase.createClient(config.url, config.anonKey, {
+      auth: {
+        storage: authStorage,
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    })
   : null;
 let currentUser = null;
 let currentProfile = null;
@@ -383,6 +459,14 @@ function setAuthMode(mode) {
 document.querySelectorAll("[data-auth-mode]").forEach(button =>
   button.addEventListener("click", () => setAuthMode(button.dataset.authMode))
 );
+
+$("remember-me").checked = rememberLogin;
+$("remember-me").addEventListener("change", () => {
+  rememberLogin = $("remember-me").checked;
+  try {
+    window.localStorage.setItem("padelworx-remember-session", String(rememberLogin));
+  } catch {}
+});
 
 function lockAuthForms(locked) {
   document.querySelectorAll("#login-form input, #login-form button, #register-form input, #register-form button")
@@ -566,6 +650,7 @@ async function refreshAdminTeams() {
         await refreshAdminTeams();
         await refreshAdminGroups();
         await refreshPlayerTeam();
+        await refreshTeamDirectory();
       }
     });
   });
@@ -618,6 +703,7 @@ async function refreshPlayerTeam() {
       } else {
         setAppMessage("Your team name has been updated. Your partner can now refresh the team list and select " + nextName + ".", "success");
         await refreshPlayerTeam();
+        await refreshTeamDirectory();
         if (currentProfile?.role === "admin") {
           await refreshAdminTeams();
           await refreshAdminGroups();
@@ -645,6 +731,58 @@ async function refreshPlayerTeam() {
   $("team-choice-empty").hidden = options.length !== 0;
 }
 
+
+async function refreshTeamDirectory() {
+  if (!client || !currentUser) return;
+  const status = $("team-directory-status");
+  const content = $("team-directory-content");
+  const button = $("refresh-team-directory");
+  if (button) button.disabled = true;
+  status.textContent = "Loading registered teams...";
+
+  const { data, error } = await client.rpc("player_team_directory");
+  if (button) button.disabled = false;
+
+  if (error) {
+    status.textContent = "The team directory is not available yet. The administrator needs to apply the latest database migration.";
+    content.innerHTML = '<div class="empty">Team information could not be loaded.</div>';
+    console.error("Padelworx team directory:", error.message);
+    return;
+  }
+
+  const rows = data || [];
+  const playerCount = rows.reduce((sum, row) => sum + Number(row.registered_players || 0), 0);
+  status.textContent = rows.length
+    ? rows.length + " registered team(s) · " + playerCount + " player(s)"
+    : "No teams have players registered yet.";
+
+  content.innerHTML = rows.length ? rows.map(row => {
+    const occupancy = Number(row.registered_players || 0);
+    const full = occupancy >= 2;
+    const group = row.directory_group_name
+      ? escapeHtml(row.directory_group_name)
+      : "Not allocated yet";
+    const first = row.player_one_name
+      ? escapeHtml(row.player_one_name)
+      : "Waiting for player";
+    const second = row.player_two_name
+      ? escapeHtml(row.player_two_name)
+      : "Waiting for player";
+    return '<article class="team-directory-card">' +
+      '<div class="team-directory-card-head"><div><h3>' + escapeHtml(row.directory_team_name) + '</h3>' +
+      '<div class="team-directory-group">Group: <strong>' + group + '</strong></div></div>' +
+      '<span class="pill ' + (full ? 'confirmed' : 'pending') + '">' + occupancy + '/2</span></div>' +
+      '<div class="team-directory-players">' +
+      '<div class="team-directory-player"><span>Player 1</span><strong>' + first + '</strong></div>' +
+      '<div class="team-directory-player"><span>Player 2</span><strong>' + second + '</strong></div>' +
+      '</div></article>';
+  }).join("") : '<div class="empty">Teams will appear here once at least one player has joined.</div>';
+
+  $("summary-team-count").textContent = rows.length;
+  $("summary-player-spaces").textContent = playerCount;
+}
+
+$("refresh-team-directory").addEventListener("click", refreshTeamDirectory);
 
 async function refreshAdminGroups() {
   if (currentProfile?.role !== "admin") return;
@@ -680,6 +818,7 @@ async function refreshAdminGroups() {
         setAppMessage(select.value ? "Team allocated to " + select.value + "." : "Team returned to the unallocated list.", "success");
         await refreshAdminGroups();
         await refreshPlayerTeam();
+        await refreshTeamDirectory();
         await refreshLeagueData();
       }
     });
@@ -951,6 +1090,8 @@ function showView(view) {
     else button.removeAttribute("aria-current");
   });
 
+  if (view === "overview") refreshTeamDirectory();
+
   if (view === "leaderboard" || view === "results") {
     refreshPlayerTeam().then(() => {
       if (currentTeam?.my_group_name) activeLeaderboardGroup = currentTeam.my_group_name;
@@ -1083,6 +1224,7 @@ $("join-team-form").addEventListener("submit", async event => {
   const joined = (data || [])[0];
   setAppMessage("You joined " + (joined?.joined_team_name || "your team") + ". Your team now has " + (joined?.registered_players || 1) + " of 2 player places filled.", "success");
   await refreshPlayerTeam();
+  await refreshTeamDirectory();
   if (currentProfile?.role === "admin") await refreshAdminTeams();
 });
 
