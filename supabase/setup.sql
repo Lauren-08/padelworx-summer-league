@@ -11,9 +11,10 @@ create table if not exists public.admin_allowlist (
   constraint admin_allowlist_email_lowercase check (email = lower(email))
 );
 
-insert into public.admin_allowlist(email)
-values ('laurenrheeder@hotmail.com')
-on conflict (email) do nothing;
+-- Bootstrap your first administrator AFTER running this script.
+-- In the Supabase SQL Editor, run the following separately and replace the placeholder:
+-- insert into public.admin_allowlist(email) values (lower('YOUR-ADMIN-EMAIL'));
+-- Keep the administrator email in Supabase, not in this public GitHub repository.
 
 -- 2. Every authenticated user gets one profile. Role is assigned by the
 -- auth.users trigger and can never be supplied by public signup metadata.
@@ -32,6 +33,8 @@ create table if not exists public.teams (
   created_at timestamptz not null default now(),
   constraint teams_name_not_blank check (length(trim(name)) > 0)
 );
+
+create unique index if not exists teams_name_case_insensitive_unique on public.teams (lower(name));
 
 -- 4. One user can join one team; each team has exactly two available slots.
 create table if not exists public.team_members (
