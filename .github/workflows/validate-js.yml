@@ -23,7 +23,7 @@ jobs:
           from pathlib import Path
 
           html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", html, flags=re.I | re.S)
+          scripts = re.findall(r"<script[^>]*>(.*?)</script[^>]*>", html, flags=re.I | re.S)
           app_script = next((script for script in reversed(scripts) if script.strip()), "")
           if not app_script:
               raise SystemExit("No inline application script found in index.html")
