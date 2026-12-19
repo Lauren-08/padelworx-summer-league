@@ -208,6 +208,8 @@ const client = hasConfig && window.supabase?.createClient
   : null;
 let currentUser = null;
 let currentProfile = null;
+let currentTeam = null;
+let activeLeaderboardGroup = "Neon";
 
 function setAuthMessage(message, kind) {
   const el = $("auth-message");
