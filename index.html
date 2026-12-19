@@ -559,6 +559,119 @@ async function loadLeaderboard(groupName) {
     '</tbody></table></div><p class="field-help">Points per match: 3–0 = 4, 2–1 = 3, 1–2 = 2 and 0–3 = 1.</p>';
 }
 
+
+async function refreshResults() {
+  if (!client || !currentUser) return;
+  $("admin-match-panel").hidden = currentProfile?.role !== "admin";
+  if (currentTeam?.my_group_name) {
+    $("match-entry-message").textContent = "Your team is in " + currentTeam.my_group_name + ". Arrange your match directly with an opponent in the same group, then enter all three set scores.";
+    $("match-result-form").hidden = false;
+    const { data: opponents, error: opponentError } = await client.rpc("group_opponents");
+    if (opponentError) {
+      $("match-entry-message").textContent = opponentError.message;
+      $("match-result-form").hidden = true;
+    } else {
+      const select = $("match-opponent");
+      select.innerHTML = '<option value="">Choose an opponent</option>' + (opponents || []).map(team =>
+        '<option value="' + escapeHtml(team.opponent_team_id) + '">' + escapeHtml(team.opponent_team_name) + '</option>'
+      ).join("");
+      select.disabled = !opponents?.length;
+      $("match-result-form").querySelector('button[type="submit"]').disabled = !opponents?.length;
+      if (!opponents?.length) $("match-entry-message").textContent = "There are no unplayed opponents left in your group. Every team pairing can have one group-stage result.";
+    }
+  } else {
+    $("match-result-form").hidden = true;
+    $("match-entry-message").textContent = currentTeam
+      ? "Your team is not allocated to Neon or Electric yet. Result submission will unlock after the administrator assigns your group."
+      : "You need to join a team and be allocated to a group before submitting a result.";
+  }
+
+  const { data: results, error } = await client.rpc("league_results");
+  if (error) {
+    $("league-results-list").innerHTML = '<div class="notice warn">Could not load match results: ' + escapeHtml(error.message) + '</div>';
+  } else {
+    $("league-results-list").innerHTML = renderLeagueResultCards(results || []);
+    document.querySelectorAll("[data-confirm-match]").forEach(button => {
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        const { error: respondError } = await client.rpc("respond_to_match_result", {
+          p_match_id: button.dataset.confirmMatch,
+          p_decision: "confirm",
+          p_dispute_reason: null
+        });
+        if (respondError) setAppMessage("Result could not be confirmed: " + respondError.message, "error");
+        else setAppMessage("Match result confirmed. The group leaderboard has been updated.", "success");
+        await refreshResults();
+        await loadLeaderboard(activeLeaderboardGroup);
+      });
+    });
+    document.querySelectorAll("[data-dispute-match]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const reason = prompt("Briefly explain why you are disputing this result:");
+        if (reason === null) return;
+        button.disabled = true;
+        const { error: respondError } = await client.rpc("respond_to_match_result", {
+          p_match_id: button.dataset.disputeMatch,
+          p_decision: "dispute",
+          p_dispute_reason: reason
+        });
+        if (respondError) setAppMessage("Result could not be disputed: " + respondError.message, "error");
+        else setAppMessage("Result disputed. An administrator will need to review it.", "success");
+        await refreshResults();
+      });
+    });
+  }
+  if (currentProfile?.role === "admin") await refreshAdminMatches();
+}
+
+async function refreshAdminMatches() {
+  const { data, error } = await client.rpc("admin_match_list");
+  if (error) {
+    $("admin-match-list").innerHTML = '<div class="notice warn">Could not load administrator results: ' + escapeHtml(error.message) + '</div>';
+    return;
+  }
+  const rows = data || [];
+  if (!rows.length) {
+    $("admin-match-list").innerHTML = '<div class="empty">No match results have been submitted yet.</div>';
+    return;
+  }
+  $("admin-match-list").innerHTML = rows.map(row => {
+    const status = row.status === "confirmed" ? "Confirmed" : row.status === "disputed" ? "Disputed" : "Awaiting confirmation";
+    const id = escapeHtml(row.match_id);
+    return '<article class="match-card"><div class="match-card-head"><span class="muted">' + escapeHtml(row.group_name) + ' · ' + escapeHtml(row.played_on) + '</span><span class="pill ' + (row.status === "confirmed" ? "confirmed" : "pending") + '">' + status + '</span></div><div class="match-teams">' + escapeHtml(row.submitter_team_name) + ' vs ' + escapeHtml(row.opponent_team_name) + '</div><div class="match-scoreline">' + escapeHtml(setScoreText(row)) + '</div>' + (row.dispute_reason ? '<p class="notice warn">Dispute: ' + escapeHtml(row.dispute_reason) + '</p>' : '') +
+    '<details class="admin-match-edit"><summary>Edit date or scores / resolve result</summary><form data-admin-edit-match="' + id + '" style="margin-top:12px"><div class="form-grid"><label>Date played<input type="date" name="played_on" value="' + escapeHtml(row.played_on) + '" required></label><label>Confirm after saving<select name="confirm"><option value="yes">Yes, confirm result</option><option value="no">Save changes without confirming</option></select></label></div><div class="match-score-grid">' +
+    [1,2,3].map(n => '<div class="match-score-set"><strong>Set ' + n + '</strong><div class="score-inputs"><label>Submitting team<input type="number" name="set' + n + '_for" min="0" max="7" value="' + Number(row['set' + n + '_for']) + '" required></label><label>Opponent<input type="number" name="set' + n + '_against" min="0" max="7" value="' + Number(row['set' + n + '_against']) + '" required></label></div></div>').join("") +
+    '</div><div class="form-actions"><button type="submit" class="secondary">Save admin changes</button></div></form></details></article>';
+  }).join("");
+
+  document.querySelectorAll("[data-admin-edit-match]").forEach(form => {
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = form.querySelector('button[type="submit"]');
+      const values = new FormData(form);
+      const scores = [1,2,3].flatMap(n => [Number(values.get("set" + n + "_for")), Number(values.get("set" + n + "_against"))]);
+      if (!scores.every(Number.isInteger) || !scoreIsValid(scores[0],scores[1]) || !scoreIsValid(scores[2],scores[3]) || !scoreIsValid(scores[4],scores[5])) {
+        setAppMessage("Enter three valid full-set scores. Examples: 6–4, 4–6, 7–5.", "error");
+        return;
+      }
+      button.disabled = true;
+      const { error: saveError } = await client.rpc("admin_update_match_result", {
+        p_match_id: form.dataset.adminEditMatch,
+        p_played_on: values.get("played_on"),
+        p_set1_for: scores[0], p_set1_against: scores[1],
+        p_set2_for: scores[2], p_set2_against: scores[3],
+        p_set3_for: scores[4], p_set3_against: scores[5],
+        p_confirm: values.get("confirm") === "yes"
+      });
+      button.disabled = false;
+      if (saveError) setAppMessage("Match update failed: " + saveError.message, "error");
+      else setAppMessage("Match result updated.", "success");
+      await refreshResults();
+      await loadLeaderboard(activeLeaderboardGroup);
+    });
+  });
+}
+
 async function loadProfile(user) {
   currentUser = user;
   const { data: profile, error } = await client
