@@ -3,81 +3,459 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#14295f">
-<meta name="description" content="Padelworx Summer League">
+<meta name="theme-color" content="#d8dadd">
+<meta name="description" content="Padelworx Summer League team registration and league portal">
 <title>Padelworx | Summer League</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <style>
-:root{--navy:#14295f;--blue:#2886ff;--yellow:#dcfc19;--pale:#eef1f6;--ink:#18233e;--muted:#69748b;--line:#dce2ec;--white:#fff;--green:#18734b;--amber:#8a6500;--red:#a83232}
+:root{--navy:#14295f;--blue:#2886ff;--yellow:#dcfc19;--pale:#eef1f6;--ink:#18233e;--muted:#69748b;--line:#dce2ec;--green:#18734b;--amber:#8a6500;--red:#a83232;--header:#d8dadd}
 *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{background:#d8dadd;color:#454a50;padding:12px clamp(16px,4vw,46px);border-bottom:4px solid var(--yellow);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+[hidden]{display:none!important}
+header{background:var(--header);color:#454a50;padding:10px clamp(16px,4vw,46px);border-bottom:4px solid var(--yellow);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}.brand-logo{display:block;width:170px;height:77px;object-fit:contain}.brand-caption{border-left:1px solid #9ea3aa;padding-left:12px;color:var(--blue);font-size:11px;line-height:1.35;letter-spacing:.16em;font-weight:900}
 nav{display:flex;gap:6px;flex-wrap:wrap}nav button{background:transparent;color:#454a50;border:0;padding:9px 13px;border-radius:9px;font:inherit;font-weight:800;cursor:pointer}nav button.active,nav button:hover{background:var(--yellow);color:#42464b}
+.account-tools{display:flex;align-items:center;gap:9px}.account-email{font-size:12px;color:#555c65;max-width:210px;overflow-wrap:anywhere}
 main{max-width:1180px;margin:25px auto;padding:0 18px 48px}.hero{padding:27px;border-radius:18px;background:linear-gradient(115deg,var(--navy),#2852a6);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;color:white}.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--yellow)}.hero h1{font-size:clamp(29px,5vw,43px);line-height:1.08;margin:7px 0 10px}.hero p{margin:0;color:#dbe4fa}.hero-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tag{border-radius:99px;background:#edf2ff;color:#1a3678;font-size:11px;font-weight:900;padding:6px 10px;letter-spacing:.05em}
-button,.btn{font:inherit;font-weight:750;border:0;border-radius:9px;padding:10px 14px;cursor:pointer}.primary{background:var(--yellow);color:var(--navy)}.secondary{background:var(--navy);color:white}.soft{background:var(--pale);color:var(--navy)}.danger{background:#fae9e9;color:var(--red)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8ba7ff;outline-offset:2px}
-.demo-banner{margin:16px 0;padding:12px 14px;border:1px solid #ead78b;background:#fff9dd;color:#67551a;border-radius:10px;font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:17px}.stat strong{display:block;color:var(--navy);font-size:27px;line-height:1.3}.stat span{color:var(--muted);font-size:12px}
-.section{margin-top:22px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.section h2{color:var(--navy);font-size:20px;margin:0}.section h3{color:var(--navy);margin:0}.groups{display:grid;grid-template-columns:1fr 1fr;gap:14px}.group-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:8px;border-bottom:3px solid var(--yellow)}.group-head small{color:var(--muted);font-size:11px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line)}th{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.rank{color:var(--muted);width:20px}.pill{display:inline-block;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:800}.confirmed{background:#e3f5ec;color:var(--green)}.pending{background:#fff4d5;color:var(--amber)}.disputed{background:#fae9e9;color:var(--red)}
-.match{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.match:last-child{border:0}.match strong{font-size:13px}.muted{font-size:12px;color:var(--muted)}.score{font-weight:800;color:var(--navy);font-size:13px}.table-wrap{width:100%;overflow-x:auto}.table-wrap table{min-width:590px}
-.empty{padding:22px;text-align:center;color:var(--muted);background:#f8f9fc;border-radius:10px}.actions{display:flex;gap:7px;flex-wrap:wrap}
+button,.btn{font:inherit;font-weight:750;border:0;border-radius:9px;padding:10px 14px;cursor:pointer}.primary{background:var(--yellow);color:var(--navy)}.secondary{background:var(--navy);color:white}.soft{background:var(--pale);color:var(--navy)}.danger{background:#fae9e9;color:var(--red)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8ba7ff;outline-offset:2px}
+.notice{margin:16px 0;padding:12px 14px;border:1px solid #c9d7ec;background:#eef5ff;color:#26426e;border-radius:10px;font-size:13px}.notice.warn{border-color:#ead78b;background:#fff9dd;color:#67551a}.notice.error{border-color:#e6b8b8;background:#fff0f0;color:#8b2626}.notice.success{border-color:#b7ddc7;background:#edf9f1;color:#17633c}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat,.panel,.auth-card{background:white;border:1px solid var(--line);border-radius:14px;padding:17px}.stat strong{display:block;color:var(--navy);font-size:27px;line-height:1.3}.stat span{color:var(--muted);font-size:12px}
+.section{margin-top:22px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.section h2{color:var(--navy);font-size:20px;margin:0}.section h3{color:var(--navy);margin:0}.muted{font-size:12px;color:var(--muted)}.groups{display:grid;grid-template-columns:1fr 1fr;gap:14px}.group-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:8px;border-bottom:3px solid var(--yellow)}.group-head small{color:var(--muted);font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.table-wrap{width:100%;overflow-x:auto}.table-wrap table{min-width:580px}
+.pill{display:inline-block;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:800}.confirmed{background:#e3f5ec;color:var(--green)}.pending{background:#fff4d5;color:var(--amber)}.empty{padding:22px;text-align:center;color:var(--muted);background:#f8f9fc;border-radius:10px}.actions{display:flex;gap:7px;flex-wrap:wrap}
 .rules-list{padding-left:22px}.rules-list li{margin:9px 0}.point-table td:last-child{text-align:right;font-weight:800}
-form .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,select{display:block;width:100%;padding:10px;margin-top:5px;border:1px solid #cbd3e1;border-radius:8px;background:white;color:var(--ink);font:inherit}.sets{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
-.modal-bg{display:none;position:fixed;inset:0;background:#08142bcc;z-index:10;padding:16px;align-items:center;justify-content:center}.modal-bg.open{display:flex}.modal{background:white;border-radius:16px;padding:22px;width:min(580px,100%);max-height:92vh;overflow:auto}.modal-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.modal h2{margin:0;color:var(--navy)}.x{background:var(--pale);color:var(--navy);padding:7px 11px}.view[hidden]{display:none!important}footer{text-align:center;color:var(--muted);font-size:11px;padding:28px 0 0}
-@media(max-width:760px){header{align-items:flex-start}nav{width:100%}nav button{padding:8px 10px;font-size:13px}.stats{grid-template-columns:repeat(2,1fr)}.groups{grid-template-columns:1fr}.match{grid-template-columns:1fr 1fr}.match .match-state{grid-column:1/-1}.match .actions{grid-column:1/-1}.hero{padding:22px}.stat{padding:13px}}
-@media(max-width:420px){form .grid{grid-template-columns:1fr}.sets{gap:6px}.sets label{font-size:11px}.panel{padding:13px}td,th{padding:8px 5px}}
+label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,select,textarea{display:block;width:100%;padding:10px;margin-top:5px;border:1px solid #cbd3e1;border-radius:8px;background:white;color:var(--ink);font:inherit}textarea{min-height:116px;resize:vertical}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.field-help{margin-top:5px;font-size:11px;color:var(--muted)}
+.auth-wrap{min-height:calc(100vh - 18px);display:grid;place-items:center;padding:24px 16px}.auth-card{width:min(520px,100%);padding:clamp(20px,4vw,34px);box-shadow:0 15px 45px #172b4d12}.auth-brand{text-align:center;padding-bottom:12px}.auth-brand img{width:min(260px,80%);height:120px;object-fit:contain}.auth-brand small{display:block;color:var(--blue);font-size:11px;font-weight:900;letter-spacing:.2em}.auth-card h1{text-align:center;color:var(--navy);font-size:25px;margin:9px 0 3px}.auth-intro{text-align:center;color:var(--muted);font-size:13px;margin:0 0 20px}.auth-switch{display:grid;grid-template-columns:1fr 1fr;background:#eef1f6;border-radius:10px;padding:4px;margin:12px 0 18px}.auth-switch button{background:transparent;color:#626c80}.auth-switch button.active{background:var(--navy);color:white}.auth-form{display:grid;gap:12px}.auth-form button{width:100%}.auth-status{margin-top:14px;font-size:13px;min-height:20px}.auth-setup{margin-top:15px}.auth-setup code{font-size:11px;word-break:break-all}
+.admin-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.admin-section{border-top:4px solid var(--yellow)}.team-list-head{margin:18px 0 8px}.role-label{background:#eaf1ff;color:#244d98}
+.view[hidden]{display:none!important}footer{text-align:center;color:var(--muted);font-size:11px;padding:28px 0 0}
+@media(max-width:780px){header{align-items:flex-start}.brand-logo{width:135px;height:65px}nav{width:100%;order:3}nav button{padding:8px 10px;font-size:13px}.account-tools{margin-left:auto}.stats{grid-template-columns:repeat(3,1fr)}.groups{grid-template-columns:1fr}.hero{padding:22px}.stat{padding:13px}}
+@media(max-width:520px){.form-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.account-email{max-width:145px}.brand-caption{font-size:10px}.auth-wrap{padding:12px}.auth-card{padding:20px 16px}}
 </style>
 </head>
 <body>
-<header>
+<section id="auth-view" class="auth-wrap">
+ <div class="auth-card">
+  <div class="auth-brand"><img src="./assets/padelworx-logo.webp" alt="Padelworx logo"><small>SUMMER LEAGUE</small></div>
+  <h1>League access</h1>
+  <p class="auth-intro">Sign in to manage or join your Padelworx team.</p>
+  <div class="auth-switch"><button type="button" class="active" data-auth-mode="signin">Sign in</button><button type="button" data-auth-mode="signup">Create profile</button></div>
+  <form id="login-form" class="auth-form">
+   <label>Email address<input type="email" id="login-email" autocomplete="email" required placeholder="you@example.com"></label>
+   <label>Password<input type="password" id="login-password" autocomplete="current-password" required minlength="8" placeholder="Your password"></label>
+   <button class="secondary" type="submit">Sign in</button>
+   <button class="soft" type="button" id="forgot-password">Forgot password?</button>
+  </form>
+  <form id="register-form" class="auth-form" hidden>
+   <label>Full name<input type="text" id="register-name" autocomplete="name" maxlength="100" required placeholder="Your name"></label>
+   <label>Email address<input type="email" id="register-email" autocomplete="email" required placeholder="you@example.com"></label>
+   <label>Create password<input type="password" id="register-password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"></label>
+   <button class="secondary" type="submit">Create player profile</button>
+   <p class="field-help">New accounts receive Player access automatically. An administrator must assign any admin rights.</p>
+  </form>
+  <div id="auth-message" class="auth-status" role="status" aria-live="polite"></div>
+  <div id="auth-setup-needed" class="notice warn auth-setup">
+   <strong>Login setup still needs one connection.</strong><br>
+   The secure login screens are ready, but the Supabase database has not been connected yet. Create the free Supabase project, run the setup SQL, then add the project URL and public key to <code>supabase-config.js</code>. Do not put a service-role or secret key in the website.
+  </div>
+ </div>
+</section>
+
+<header id="site-header" hidden>
  <div class="brand"><img class="brand-logo" src="./assets/padelworx-logo.webp" alt="Padelworx logo"><div class="brand-caption">SUMMER<br>LEAGUE</div></div>
  <nav aria-label="Main navigation">
   <button class="active" data-view="overview">Overview</button><button data-view="leaderboard">Leaderboard</button><button data-view="results">Results</button><button data-view="rules">Rules</button>
  </nav>
+ <div class="account-tools"><span id="account-role" class="pill role-label"></span><span id="account-email" class="account-email"></span><button class="soft" id="sign-out">Sign out</button></div>
 </header>
-<main>
- <section class="hero"><div><div class="eyebrow">The season starts here</div><h1>Bring the energy.<br>Own the court.</h1><p>Two groups. One league. Every match counts.</p></div><div class="hero-actions"><span class="tag">NEON</span><span class="tag">ELECTRIC</span><button class="primary" id="open-submit">Submit a result</button></div></section>
- <div class="demo-banner"><strong>TEST PREVIEW · SAMPLE DATA ONLY.</strong> This version is a front-end prototype. Entries are saved in this browser only. Secure email login, shared player data, server-side admin roles and opponent approval across accounts are not connected. Please do not enter real player details or scores yet.</div>
- <section class="view" id="view-overview">
-  <div class="stats"><div class="stat"><strong id="stat-teams">0</strong><span>Sample teams</span></div><div class="stat"><strong id="stat-played">0</strong><span>Confirmed matches</span></div><div class="stat"><strong id="stat-pending">0</strong><span>Awaiting validation</span></div><div class="stat"><strong>2</strong><span>League groups</span></div></div>
-  <section class="section panel"><div class="section-head"><div><h2>Group leaderboards</h2><p class="muted">All 33 teams are shown in their assigned group. Confirmed results automatically update points and rankings.</p></div><button class="secondary" data-go="leaderboard">Open leaderboards</button></div><div class="groups"><div><div class="group-head"><h3>NEON</h3><small>17 sample teams</small></div><p class="muted">Group standings, points and match records.</p></div><div><div class="group-head"><h3>ELECTRIC</h3><small>16 sample teams</small></div><p class="muted">Group standings, points and match records.</p></div></div></section>
-  <section class="section panel"><div class="section-head"><h2>Latest confirmed results</h2><button class="soft" data-go="results">All results</button></div><div id="recent-results"></div></section>
+
+<main id="app-main" hidden>
+ <section class="hero"><div><div class="eyebrow">The season starts here</div><h1>Bring the energy.<br>Own the court.</h1><p>Team registration is open. Group allocation will happen closer to league start.</p></div><div class="hero-actions"><span class="tag">TEAM SIGN-UP</span><span class="tag">33 TEAMS</span></div></section>
+ <div id="app-message" class="notice" role="status" aria-live="polite">Welcome to the Padelworx Summer League.</div>
+
+ <section id="admin-panel" class="section panel admin-section" hidden>
+  <div class="admin-header"><div><div class="eyebrow" style="color:var(--blue)">Administrator area</div><h2>Team management</h2><p class="muted">Add and manage team names now. Neon/Electric groups will be allocated later.</p></div><span class="pill role-label">ADMIN ACCESS</span></div>
+  <div class="stats">
+   <div class="stat"><strong id="admin-team-count">0</strong><span>Teams created</span></div>
+   <div class="stat"><strong id="admin-full-count">0</strong><span>Teams with 2 players</span></div>
+   <div class="stat"><strong id="admin-open-spaces">0</strong><span>Player places still open</span></div>
+  </div>
+  <form id="add-teams-form">
+   <label>Add teams in bulk<textarea id="team-names" required placeholder="Team name 1&#10;Team name 2&#10;Team name 3"></textarea></label>
+   <p class="field-help">Enter one team name per line. Each team can have two player profiles. Team names must be unique.</p>
+   <div class="form-actions"><button type="submit" class="secondary">Add teams</button></div>
+  </form>
+  <div class="team-list-head"><h3>Team registration overview</h3><p class="muted">Player names and email addresses are visible to administrators only.</p></div>
+  <div class="table-wrap"><table><thead><tr><th>Team</th><th>Player 1</th><th>Player 2</th><th>Status</th><th></th></tr></thead><tbody id="admin-team-rows"><tr><td colspan="5">Loading teams...</td></tr></tbody></table></div>
+  <div class="section" style="border-top:1px solid var(--line);padding-top:18px">
+   <h3>Assign another administrator</h3>
+   <p class="muted">Add an approved email address. If that person already has an account, their next access check will recognise the admin role; otherwise they become an admin when they register.</p>
+   <form id="grant-admin-form" class="form-grid"><label>Administrator email<input type="email" id="new-admin-email" required placeholder="name@example.com"></label><div style="display:flex;align-items:end"><button class="soft" type="submit">Grant admin access</button></div></form>
+  </div>
  </section>
- <section class="view" id="view-leaderboard" hidden><section class="section"><div class="section-head"><div><h2>League leaderboards</h2><p class="muted">Points are calculated from confirmed three-set results only.</p></div><span class="tag">33 TEAMS</span></div><div class="groups"><div class="panel"><div class="group-head"><h3>NEON</h3><small>GROUP 01 · 17 TEAMS</small></div><div id="leaderboard-neon"></div></div><div class="panel"><div class="group-head"><h3>ELECTRIC</h3><small>GROUP 02 · 16 TEAMS</small></div><div id="leaderboard-electric"></div></div></div><p class="muted" style="margin-top:12px">Teams are currently placeholders for testing. Actual team names and group allocations will be loaded during admin setup.</p></section></section>
- <section class="view" id="view-results" hidden><section class="section panel"><div class="section-head"><h2>Match results</h2><button class="primary" id="open-submit-2">Submit a result</button></div><div id="all-results"></div><div class="muted" style="margin-top:12px">Use the sample pending result to test the local approval/dispute interaction.</div></section></section>
- <section class="view" id="view-rules" hidden><section class="section panel"><h2>League rules</h2><ol class="rules-list"><li>All matches must be booked through Playtomic at Padelworx.</li><li>Both teams must agree on the date and time of the match.</li><li>Groups have four months to complete all round-robin matches before playoffs.</li><li>All matches are three full sets with a 90-minute booking.</li><li>If a player is injured, their remaining teammate may use a substitute of the same or lower level, or the team may withdraw.</li><li>Only one player from each team submits the result. The opposing team must validate or dispute it.</li><li>Only confirmed results count towards the group leaderboard.</li></ol><h3 style="margin-top:24px">League points</h3><table class="point-table"><thead><tr><th>Match outcome</th><th>Points</th></tr></thead><tbody><tr><td>Win 3–0</td><td>4</td></tr><tr><td>Win 2–1</td><td>3</td></tr><tr><td>Loss 1–2</td><td>2</td></tr><tr><td>Loss 0–3</td><td>1</td></tr></tbody></table><p class="muted" style="margin-top:18px">After the group stage, both groups come together for quarter-finals, semi-finals and the final. Detailed playoff qualification and tie-break settings will be managed in the admin area.</p></section></section>
- <footer>PADELWORX SUMMER LEAGUE · NEON / ELECTRIC</footer>
+
+ <section id="player-team-panel" class="section panel" hidden>
+  <div class="section-head"><div><div class="eyebrow" style="color:var(--blue)">Player registration</div><h2>Your team</h2></div><span class="pill role-label">TWO PLAYERS PER TEAM</span></div>
+  <div id="my-team-assigned" hidden></div>
+  <div id="team-choice" hidden>
+   <p>Choose the team name you belong to. Your teammate must select the <strong>same team name</strong> when creating their profile. Once two people have selected it, that team disappears from the available list.</p>
+   <form id="join-team-form" class="form-grid"><label>Available teams<select id="available-team-select" required></select><span class="field-help">Only teams with at least one open place are shown.</span></label><div style="display:flex;align-items:end"><button class="secondary" type="submit">Join this team</button></div></form>
+   <div id="team-choice-empty" class="empty" hidden>No teams are available yet. The administrator must add the team list first.</div>
+  </div>
+ </section>
+
+ <section class="view" id="view-overview">
+  <div class="stats">
+   <div class="stat"><strong id="summary-team-count">0</strong><span>Teams registered</span></div>
+   <div class="stat"><strong id="summary-player-spaces">0</strong><span>Player places filled</span></div>
+   <div class="stat"><strong>2</strong><span>Players per team</span></div>
+  </div>
+  <section class="section panel"><div class="section-head"><h2>League setup</h2><span class="muted">Team registration phase</span></div><p>Teams are being registered now. Group allocation into <strong>Neon</strong> and <strong>Electric</strong> will be completed by the administrator closer to the start of the league. No team is assigned to a group yet.</p></section>
+ </section>
+
+ <section class="view" id="view-leaderboard" hidden>
+  <section class="section panel"><div class="section-head"><h2>League leaderboards</h2><span class="pill pending">Groups not allocated yet</span></div><div class="empty">The Neon and Electric leaderboards will appear once the administrator assigns teams to the two groups. Team registration does not depend on group allocation.</div></section>
+ </section>
+
+ <section class="view" id="view-results" hidden>
+  <section class="section panel"><div class="section-head"><h2>Match results</h2><span class="pill pending">League not started</span></div><div class="empty">Result submission will open once the groups, fixtures and match schedule are ready.</div></section>
+ </section>
+
+ <section class="view" id="view-rules" hidden>
+  <section class="section panel"><h2>League rules</h2>
+   <ol class="rules-list">
+    <li>All matches must be booked through Playtomic at Padelworx.</li>
+    <li>Both teams must agree on the date and time of the match.</li>
+    <li>Groups have four months to complete all round-robin matches before playoffs.</li>
+    <li>All matches are three full sets with a 90-minute booking.</li>
+    <li>If a player is injured, their remaining teammate may use a substitute of the same or lower level, or the team may withdraw.</li>
+    <li>Only one player from each team submits the result. The opposing team must validate or dispute it.</li>
+    <li>Only confirmed results count towards the group leaderboard.</li>
+   </ol>
+   <h3 style="margin-top:24px">League points</h3>
+   <table class="point-table"><thead><tr><th>Match outcome</th><th>Points</th></tr></thead><tbody><tr><td>Win 3–0</td><td>4</td></tr><tr><td>Win 2–1</td><td>3</td></tr><tr><td>Loss 1–2</td><td>2</td></tr><tr><td>Loss 0–3</td><td>1</td></tr></tbody></table>
+   <p class="muted" style="margin-top:18px">After the group stage, both groups come together for quarter-finals, semi-finals and the final.</p>
+  </section>
+ </section>
+ <footer>PADELWORX SUMMER LEAGUE · PLAY · CONNECT · BELONG</footer>
 </main>
-<div class="modal-bg" id="submit-modal" role="dialog" aria-modal="true" aria-labelledby="form-title"><div class="modal"><div class="modal-top"><h2 id="form-title">Submit a match result</h2><button class="x" id="close-modal" aria-label="Close">✕</button></div><p class="muted">Demo submission: the opposing team's approval is simulated in this browser.</p>
-<form id="score-form"><div class="grid"><label>Your team<select id="team-select" required></select></label><label>Opponent<select id="opponent-select" required></select></label><label>Group<select id="group-select"><option value="neon">Neon</option><option value="electric">Electric</option></select></label><label>Date actually played<input id="played-date" type="date" required></label></div>
-<div style="font-weight:800;margin:15px 0 4px;color:var(--navy)">Set scores · your team first</div><div class="sets"><label>Set 1<input id="set1" placeholder="6-4" pattern="[0-7]-[0-7]" required></label><label>Set 2<input id="set2" placeholder="4-6" pattern="[0-7]-[0-7]" required></label><label>Set 3<input id="set3" placeholder="6-3" pattern="[0-7]-[0-7]" required></label></div><div class="muted">Enter scores such as 6-4, 4-6, 6-3. A match must have a winner.</div><div class="form-actions"><button type="button" class="soft" id="cancel-modal">Cancel</button><button type="submit" class="secondary">Submit for validation</button></div></form></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
 <script>
-const demoTeams=Array.from({length:33},(_,i)=>({id:"team"+(i+1),name:"Team "+String(i+1).padStart(2,"0"),group:i<17?"neon":"electric"}));
-const sampleMatches=[
-{id:"s1",group:"neon",a:"team1",b:"team2",date:"Sample match",sets:[[6,4],[4,6],[6,3]],status:"confirmed"},
-{id:"s2",group:"electric",a:"team18",b:"team19",date:"Sample match",sets:[[6,2],[6,4],[6,1]],status:"confirmed"},
-{id:"s3",group:"neon",a:"team2",b:"team3",date:"Sample match",sets:[[6,3],[3,6],[4,6]],status:"pending"}];
-const STORE="padelworx-demo-v1";
-let matches=readStore();
-function readStore(){try{const saved=JSON.parse(localStorage.getItem(STORE));if(!Array.isArray(saved))return sampleMatches.map(x=>({...x,sets:x.sets.map(s=>[...s])}));const legacy={n1:"team1",n2:"team2",n3:"team3",e1:"team18",e2:"team19",e3:"team20"};return saved.map(m=>({...m,a:legacy[m.a]||m.a,b:legacy[m.b]||m.b,group:(demoTeams.find(t=>t.id===(legacy[m.a]||m.a))||{}).group||m.group,sets:Array.isArray(m.sets)?m.sets:[]}))}catch{return sampleMatches.map(x=>({...x,sets:x.sets.map(s=>[...s])}))}}\nfunction persist(){localStorage.setItem(STORE,JSON.stringify(matches))}
-const teamName=id=>demoTeams.find(t=>t.id===id)?.name||"Unknown team";
-const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function pointsForTeam(sets){return sets.filter(s=>s[0]>s[1]).length+1}
-function standings(group){return demoTeams.filter(t=>t.group===group).map(t=>{let played=0,won=0,lost=0,pts=0,setsFor=0,setsAgainst=0;matches.filter(m=>m.group===group&&m.status==="confirmed"&&(m.a===t.id||m.b===t.id)).forEach(m=>{const scores=m.a===t.id?m.sets:m.sets.map(s=>[s[1],s[0]]);const own=scores.filter(s=>s[0]>s[1]).length;const against=scores.length-own;played++;if(own>against)won++;else lost++;setsFor+=own;setsAgainst+=against;pts+=pointsForTeam(scores)});return{...t,played,won,lost,pts,setsFor,setsAgainst,setDiff:setsFor-setsAgainst}}).sort((a,b)=>b.pts-a.pts||b.setDiff-a.setDiff||b.won-a.won||a.name.localeCompare(b.name))}
-function board(group){const rows=standings(group);return '<div class="table-wrap"><table><thead><tr><th>#</th><th>Team</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">SF</th><th class="num">SA</th><th class="num">+/-</th><th class="num">Pts</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td class="rank">'+(i+1)+'</td><td><strong>'+safe(r.name)+'</strong></td><td class="num">'+r.played+'</td><td class="num">'+r.won+'</td><td class="num">'+r.lost+'</td><td class="num">'+r.setsFor+'</td><td class="num">'+r.setsAgainst+'</td><td class="num">'+(r.setDiff>0?"+":"")+r.setDiff+'</td><td class="num"><strong>'+r.pts+'</strong></td></tr>').join("")+'</tbody></table></div>'}
-function scoreLine(m){return m.sets.map(s=>s[0]+"-"+s[1]).join(" · ")}
-function matchCard(m){const badge=m.status==="confirmed"?"confirmed":m.status==="pending"?"pending":"disputed";const label=m.status==="confirmed"?"Confirmed":m.status==="pending"?"Awaiting validation":"Disputed";return '<div class="match"><div><strong>'+safe(teamName(m.a))+'</strong><div class="muted">'+safe(m.date)+'</div></div><div><strong>'+safe(teamName(m.b))+'</strong></div><div class="match-state"><span class="pill '+badge+'">'+label+'</span><div class="score">'+scoreLine(m)+'</div></div><div class="actions">'+(m.status==="pending"?'<button class="soft" data-approve="'+safe(m.id)+'">Approve</button><button class="danger" data-dispute="'+safe(m.id)+'">Dispute</button>':"")+'</div></div>'}
-function render(){const confirmed=matches.filter(m=>m.status==="confirmed"),pending=matches.filter(m=>m.status==="pending");document.getElementById("stat-teams").textContent=demoTeams.length;document.getElementById("stat-played").textContent=confirmed.length;document.getElementById("stat-pending").textContent=pending.length;document.getElementById("leaderboard-neon").innerHTML=board("neon");document.getElementById("leaderboard-electric").innerHTML=board("electric");document.getElementById("recent-results").innerHTML=confirmed.length?confirmed.slice().reverse().map(matchCard).join(""):'<div class="empty">No confirmed results yet.</div>';document.getElementById("all-results").innerHTML=matches.length?matches.slice().reverse().map(matchCard).join(""):'<div class="empty">No results submitted yet.</div>';wireResultActions()}\nfunction wireResultActions(){document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>{const m=matches.find(x=>x.id===b.dataset.approve);if(m){m.status="confirmed";persist();render()}});document.querySelectorAll("[data-dispute]").forEach(b=>b.onclick=()=>{const m=matches.find(x=>x.id===b.dataset.dispute);if(m){m.status="disputed";persist();render()}})}
-function show(view){document.querySelectorAll(".view").forEach(el=>el.hidden=el.id!=="view-"+view);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view))}
-document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
-const modal=document.getElementById("submit-modal");function openModal(){populateTeams();modal.classList.add("open")}function closeModal(){modal.classList.remove("open")}
-document.getElementById("open-submit").onclick=openModal;document.getElementById("open-submit-2").onclick=openModal;document.getElementById("close-modal").onclick=closeModal;document.getElementById("cancel-modal").onclick=closeModal;modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
-function populateTeams(){const group=document.getElementById("group-select").value;const list=demoTeams.filter(t=>t.group===group);document.getElementById("team-select").innerHTML=list.map(t=>'<option value="'+t.id+'">'+safe(t.name)+'</option>').join("");populateOpponents()}
-function populateOpponents(){const group=document.getElementById("group-select").value,team=document.getElementById("team-select").value;document.getElementById("opponent-select").innerHTML=demoTeams.filter(t=>t.group===group&&t.id!==team).map(t=>'<option value="'+t.id+'">'+safe(t.name)+'</option>').join("")}
-document.getElementById("group-select").onchange=populateTeams;document.getElementById("team-select").onchange=populateOpponents;
-function parseSet(v){const match=v.trim().match(/^(\d)-(\d)$/);if(!match)return null;const a=Number(match[1]),b=Number(match[2]);if(a===b)return null;const valid=(Math.max(a,b)===6&&Math.abs(a-b)>=2)||(Math.max(a,b)===7&&(Math.min(a,b)===5||Math.min(a,b)===6));return valid?[a,b]:null}
-document.getElementById("score-form").addEventListener("submit",e=>{e.preventDefault();const a=document.getElementById("team-select").value,b=document.getElementById("opponent-select").value;const sets=[1,2,3].map(n=>parseSet(document.getElementById("set"+n).value));if(sets.some(s=>!s)){alert("Please enter valid completed set scores (for example 6-4, 4-6 or 7-6).");return}const wins=sets.filter(s=>s[0]>s[1]).length;if(wins!==2&&wins!==3){alert("The result must show a match winner across three full sets.");return}const match={id:"u"+Date.now(),group:document.getElementById("group-select").value,a,b,date:document.getElementById("played-date").value,sets,status:"pending"};matches.push(match);persist();render();closeModal();e.target.reset();document.getElementById("played-date").value=new Date().toISOString().slice(0,10);show("results");alert("Demo result saved locally as awaiting opponent validation.")});
-document.getElementById("played-date").value=new Date().toISOString().slice(0,10);populateTeams();render();
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+const $ = id => document.getElementById(id);
+const config = window.PADELWORX_SUPABASE_CONFIG || {};
+const hasConfig = !!(
+  config.url &&
+  config.anonKey &&
+  !config.url.includes("YOUR-PROJECT-REF") &&
+  !config.anonKey.includes("YOUR_SUPABASE_")
+);
+const client = hasConfig && window.supabase?.createClient
+  ? window.supabase.createClient(config.url, config.anonKey)
+  : null;
+let currentUser = null;
+let currentProfile = null;
+
+function setAuthMessage(message, kind) {
+  const el = $("auth-message");
+  el.textContent = message || "";
+  el.className = "auth-status" + (kind ? " " + kind : "");
+}
+function setAppMessage(message, kind) {
+  const el = $("app-message");
+  el.textContent = message || "";
+  el.className = "notice" + (kind ? " " + kind : "");
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+}
+function appRedirectUrl() {
+  return window.location.origin + window.location.pathname;
+}
+function setAuthMode(mode) {
+  $("login-form").hidden = mode !== "signin";
+  $("register-form").hidden = mode !== "signup";
+  document.querySelectorAll("[data-auth-mode]").forEach(button =>
+    button.classList.toggle("active", button.dataset.authMode === mode)
+  );
+  setAuthMessage("");
+}
+document.querySelectorAll("[data-auth-mode]").forEach(button =>
+  button.addEventListener("click", () => setAuthMode(button.dataset.authMode))
+);
+
+function lockAuthForms(locked) {
+  document.querySelectorAll("#login-form input, #login-form button, #register-form input, #register-form button")
+    .forEach(el => { el.disabled = locked; });
+  $("auth-setup-needed").hidden = !locked;
+  if (locked) setAuthMessage("Login becomes available after the Supabase project is connected.", "error");
+}
+
+async function refreshAdminTeams() {
+  const { data, error } = await client.rpc("admin_team_roster");
+  if (error) {
+    setAppMessage("Could not load the team list: " + error.message, "error");
+    return;
+  }
+  const rows = data || [];
+  const count = rows.length;
+  const full = rows.filter(row => Number(row.registered_players) >= 2).length;
+  const places = rows.reduce((sum, row) => sum + Number(row.registered_players || 0), 0);
+  $("admin-team-count").textContent = count;
+  $("admin-full-count").textContent = full;
+  $("admin-open-spaces").textContent = Math.max(0, (count * 2) - places);
+  $("summary-team-count").textContent = count;
+  $("summary-player-spaces").textContent = places;
+  $("admin-team-rows").innerHTML = rows.length ? rows.map(row => {
+    const first = row.player_one_name
+      ? escapeHtml(row.player_one_name) + '<div class="muted">' + escapeHtml(row.player_one_email) + '</div>'
+      : '<span class="muted">Waiting for player</span>';
+    const second = row.player_two_name
+      ? escapeHtml(row.player_two_name) + '<div class="muted">' + escapeHtml(row.player_two_email) + '</div>'
+      : '<span class="muted">Waiting for player</span>';
+    const fullTeam = Number(row.registered_players) >= 2;
+    const status = fullTeam ? '<span class="pill confirmed">Full · 2/2</span>' :
+      '<span class="pill pending">Open · ' + Number(row.registered_players) + '/2</span>';
+    const remove = Number(row.registered_players) === 0
+      ? '<button type="button" class="danger" data-delete-team="' + escapeHtml(row.roster_team_id) + '">Remove</button>'
+      : '';
+    return '<tr><td><strong>' + escapeHtml(row.roster_team_name) + '</strong></td><td>' + first + '</td><td>' + second + '</td><td>' + status + '</td><td>' + remove + '</td></tr>';
+  }).join("") : '<tr><td colspan="5"><div class="empty">No teams added yet. Add your team names above.</div></td></tr>';
+
+  document.querySelectorAll("[data-delete-team]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const teamId = button.dataset.deleteTeam;
+      if (!confirm("Remove this empty team from the list?")) return;
+      const { error: deleteError } = await client.from("teams").delete().eq("id", teamId);
+      if (deleteError) {
+        setAppMessage("Team could not be removed: " + deleteError.message, "error");
+      } else {
+        setAppMessage("Empty team removed.", "success");
+        await refreshAdminTeams();
+      }
+    });
+  });
+}
+
+async function refreshPlayerTeam() {
+  const { data: myRows, error: myError } = await client.rpc("my_team");
+  if (myError) {
+    setAppMessage("Could not load your team registration: " + myError.message, "error");
+    return;
+  }
+  const myTeam = (myRows || [])[0];
+  if (myTeam) {
+    $("my-team-assigned").hidden = false;
+    $("team-choice").hidden = true;
+    const isFull = Number(myTeam.registered_players) >= 2;
+    $("my-team-assigned").innerHTML =
+      '<div class="notice success"><strong>You are registered for ' + escapeHtml(myTeam.my_team_name) + '.</strong><br>' +
+      'Team places filled: ' + Number(myTeam.registered_players) + '/2. ' +
+      (isFull ? 'Your team is complete.' : 'One more player can select this same team name to complete your team.') +
+      '</div>';
+    return;
+  }
+
+  $("my-team-assigned").hidden = true;
+  $("team-choice").hidden = false;
+  const { data: available, error: availableError } = await client.rpc("available_teams");
+  if (availableError) {
+    setAppMessage("Could not load available teams: " + availableError.message, "error");
+    return;
+  }
+  const options = available || [];
+  $("available-team-select").innerHTML = options.map(team =>
+    '<option value="' + escapeHtml(team.available_team_id) + '">' +
+    escapeHtml(team.available_team_name) + ' · ' + Number(team.spaces_left) + ' place(s) left</option>'
+  ).join("");
+  $("available-team-select").disabled = options.length === 0;
+  $("join-team-form").querySelector("button[type=submit]").disabled = options.length === 0;
+  $("team-choice-empty").hidden = options.length !== 0;
+}
+
+async function loadProfile(user) {
+  currentUser = user;
+  const { data: profile, error } = await client
+    .from("profiles")
+    .select("id,email,full_name,role")
+    .eq("id", user.id)
+    .single();
+
+  if (error || !profile) {
+    currentProfile = null;
+    await client.auth.signOut();
+    $("auth-view").hidden = false;
+    $("site-header").hidden = true;
+    $("app-main").hidden = true;
+    setAuthMessage("Your access profile could not be loaded. Check that the Supabase setup SQL was run successfully. " + (error?.message || ""), "error");
+    return;
+  }
+
+  currentProfile = profile;
+  $("auth-view").hidden = true;
+  $("site-header").hidden = false;
+  $("app-main").hidden = false;
+  $("account-role").textContent = profile.role === "admin" ? "ADMIN" : "PLAYER";
+  $("account-email").textContent = profile.email;
+  $("admin-panel").hidden = profile.role !== "admin";
+  $("player-team-panel").hidden = false;
+  setAppMessage("Signed in as " + (profile.full_name || profile.email) + ". " +
+    (profile.role === "admin" ? "You can now build the team list." : "Choose your team below."), "success");
+  if (profile.role === "admin") await refreshAdminTeams();
+  await refreshPlayerTeam();
+  showView("overview");
+}
+
+function showView(view) {
+  document.querySelectorAll(".view").forEach(el => { el.hidden = el.id !== "view-" + view; });
+  document.querySelectorAll("nav [data-view]").forEach(button =>
+    button.classList.toggle("active", button.dataset.view === view)
+  );
+}
+document.querySelectorAll("nav [data-view]").forEach(button =>
+  button.addEventListener("click", () => showView(button.dataset.view))
+);
+document.querySelectorAll("[data-go]").forEach(button =>
+  button.addEventListener("click", () => showView(button.dataset.go))
+);
+
+$("login-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!client) return setAuthMessage("Supabase is not connected yet.", "error");
+  const button = $("login-form").querySelector('button[type="submit"]');
+  button.disabled = true;
+  setAuthMessage("Signing in...");
+  const { data, error } = await client.auth.signInWithPassword({
+    email: $("login-email").value.trim(),
+    password: $("login-password").value
+  });
+  button.disabled = false;
+  if (error) return setAuthMessage(error.message, "error");
+  if (data.user) await loadProfile(data.user);
+});
+
+$("register-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!client) return setAuthMessage("Supabase is not connected yet.", "error");
+  const button = $("register-form").querySelector('button[type="submit"]');
+  button.disabled = true;
+  setAuthMessage("Creating your profile...");
+  const { data, error } = await client.auth.signUp({
+    email: $("register-email").value.trim(),
+    password: $("register-password").value,
+    options: {
+      data: { full_name: $("register-name").value.trim() },
+      emailRedirectTo: appRedirectUrl()
+    }
+  });
+  button.disabled = false;
+  if (error) return setAuthMessage(error.message, "error");
+  if (data.session && data.user) {
+    await loadProfile(data.user);
+  } else {
+    setAuthMessage("Your profile has been created. Check your email and confirm your address, then return here to sign in.", "success");
+  }
+});
+
+$("forgot-password").addEventListener("click", async () => {
+  if (!client) return setAuthMessage("Supabase is not connected yet.", "error");
+  const email = $("login-email").value.trim();
+  if (!email) return setAuthMessage("Enter your email address first, then select Forgot password.", "error");
+  const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: appRedirectUrl() });
+  setAuthMessage(error ? error.message : "If that email has an account, a password reset link has been sent.", error ? "error" : "success");
+});
+
+$("sign-out").addEventListener("click", async () => {
+  if (client) await client.auth.signOut();
+  currentUser = null;
+  currentProfile = null;
+  $("site-header").hidden = true;
+  $("app-main").hidden = true;
+  $("auth-view").hidden = false;
+  setAuthMessage("You have signed out.", "success");
+});
+
+$("add-teams-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (currentProfile?.role !== "admin") return setAppMessage("Administrator access required.", "error");
+  const names = $("team-names").value.split(/\r?\n/).map(name => name.trim()).filter(Boolean);
+  const uniqueNames = [...new Map(names.map(name => [name.toLocaleLowerCase(), name])).values()];
+  if (!uniqueNames.length) return setAppMessage("Enter at least one team name.", "error");
+  const button = $("add-teams-form").querySelector('button[type="submit"]');
+  button.disabled = true;
+  const { error } = await client.from("teams").insert(uniqueNames.map(name => ({ name })));
+  button.disabled = false;
+  if (error) {
+    const message = error.code === "23505"
+      ? "One or more team names already exist. Check the list and try again."
+      : error.message;
+    return setAppMessage("Teams were not added: " + message, "error");
+  }
+  $("team-names").value = "";
+  setAppMessage(uniqueNames.length + " team(s) added. Players can now choose from the available list.", "success");
+  await refreshAdminTeams();
+  await refreshPlayerTeam();
+});
+
+$("join-team-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const teamId = $("available-team-select").value;
+  if (!teamId) return setAppMessage("There are no open teams to select yet.", "error");
+  const button = $("join-team-form").querySelector('button[type="submit"]');
+  button.disabled = true;
+  const { data, error } = await client.rpc("join_team", { p_team_id: teamId });
+  button.disabled = false;
+  if (error) {
+    setAppMessage(error.message, "error");
+    await refreshPlayerTeam();
+    return;
+  }
+  const joined = (data || [])[0];
+  setAppMessage("You joined " + (joined?.joined_team_name || "your team") + ". Your team now has " + (joined?.registered_players || 1) + " of 2 player places filled.", "success");
+  await refreshPlayerTeam();
+  if (currentProfile?.role === "admin") await refreshAdminTeams();
+});
+
+$("grant-admin-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (currentProfile?.role !== "admin") return setAppMessage("Administrator access required.", "error");
+  const email = $("new-admin-email").value.trim();
+  const button = $("grant-admin-form").querySelector('button[type="submit"]');
+  button.disabled = true;
+  const { error } = await client.rpc("admin_grant_admin", { p_email: email });
+  button.disabled = false;
+  if (error) return setAppMessage("Admin access could not be assigned: " + error.message, "error");
+  $("new-admin-email").value = "";
+  setAppMessage("Admin access assigned to " + email + ". If they already have an account, ask them to sign out and sign back in.", "success");
+});
+
+async function startApp() {
+  if (!client) {
+    lockAuthForms(true);
+    return;
+  }
+  lockAuthForms(false);
+  client.auth.onAuthStateChange((event, session) => {
+    setTimeout(() => {
+      if (session?.user) loadProfile(session.user);
+      else if (event === "SIGNED_OUT") {
+        currentUser = null;
+        currentProfile = null;
+        $("site-header").hidden = true;
+        $("app-main").hidden = true;
+        $("auth-view").hidden = false;
+      }
+    }, 0);
+  });
+  const { data, error } = await client.auth.getSession();
+  if (error) setAuthMessage("Could not check your session: " + error.message, "error");
+  else if (data.session?.user) await loadProfile(data.session.user);
+}
+startApp();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
 </script>
-</body></html>
+</body>
+</html>
