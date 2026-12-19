@@ -1266,6 +1266,7 @@ async function startApp() {
 startApp();
 window.setInterval(() => {
   if (!currentUser) return;
+  if (!$("view-overview").hidden) refreshTeamDirectory();
   if (!$("view-leaderboard").hidden) loadLeaderboard(activeLeaderboardGroup);
   if (!$("view-results").hidden) refreshResults();
 }, 60000);
