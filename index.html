@@ -466,6 +466,47 @@ async function refreshPlayerTeam() {
   $("team-choice-empty").hidden = options.length !== 0;
 }
 
+
+async function refreshAdminGroups() {
+  if (currentProfile?.role !== "admin") return;
+  const { data, error } = await client.rpc("admin_group_roster");
+  if (error) {
+    $("admin-group-rows").innerHTML = '<tr><td colspan="4">Could not load group allocations: ' + escapeHtml(error.message) + '</td></tr>';
+    return;
+  }
+  const rows = data || [];
+  $("admin-group-rows").innerHTML = rows.length ? rows.map(team => {
+    const opts = [
+      '<option value=""' + (!team.group_name ? ' selected' : '') + '>Not allocated</option>',
+      '<option value="Neon"' + (team.group_name === "Neon" ? ' selected' : '') + '>Neon</option>',
+      '<option value="Electric"' + (team.group_name === "Electric" ? ' selected' : '') + '>Electric</option>'
+    ].join("");
+    return '<tr><td><strong>' + escapeHtml(team.team_name) + '</strong></td><td>' + Number(team.registered_players) + '/2</td><td><select data-team-group="' + escapeHtml(team.team_id) + '">' + opts + '</select></td><td><button type="button" class="soft" data-save-team-group="' + escapeHtml(team.team_id) + '">Save</button></td></tr>';
+  }).join("") : '<tr><td colspan="4"><div class="empty">Add teams first. They will appear here for group allocation.</div></td></tr>';
+
+  document.querySelectorAll("[data-save-team-group]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const teamId = button.dataset.saveTeamGroup;
+      const select = document.querySelector('[data-team-group="' + CSS.escape(teamId) + '"]');
+      if (!select) return;
+      button.disabled = true;
+      const { error: saveError } = await client.rpc("admin_assign_team_group", {
+        p_team_id: teamId,
+        p_group_name: select.value || null
+      });
+      button.disabled = false;
+      if (saveError) {
+        setAppMessage("Group allocation was not saved: " + saveError.message, "error");
+      } else {
+        setAppMessage(select.value ? "Team allocated to " + select.value + "." : "Team returned to the unallocated list.", "success");
+        await refreshAdminGroups();
+        await refreshPlayerTeam();
+        await loadLeaderboard(activeLeaderboardGroup);
+      }
+    });
+  });
+}
+
 async function loadProfile(user) {
   currentUser = user;
   const { data: profile, error } = await client
