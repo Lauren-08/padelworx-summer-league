@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d8dadd">
 <meta name="description" content="Padelworx Summer League 2027 team registration and league portal">
 <title>Padelworx | Summer League 2027</title>
@@ -50,6 +50,52 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
 .playoff-step.champion{background:#eef5ff;border-color:#a9c7f2}
 .playoff-arrow{font-size:22px;color:var(--blue);font-weight:900}
 @media(max-width:620px){.match-score-grid{grid-template-columns:1fr}.group-control{min-width:0;flex-wrap:wrap}.playoff-progression{flex-direction:column}.playoff-arrow{transform:rotate(90deg)}}
+
+/* Mobile-first refinements: fit the page to the device and avoid iOS input zoom. */
+@media(max-width:600px){
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{width:100%;min-width:0}
+  header{width:100%;padding:10px 12px;gap:10px}
+  .brand{gap:8px;max-width:100%}
+  .brand-logo{width:116px;height:54px}
+  .brand-caption{padding-left:8px;font-size:10px;letter-spacing:.12em}
+  nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
+  nav button{width:100%;min-width:0;min-height:44px;padding:8px 5px;font-size:12px;white-space:normal;line-height:1.2}
+  .account-tools{width:100%;justify-content:space-between;margin-left:0;gap:7px}
+  .account-email{max-width:52%;font-size:11px}
+  main{width:100%;max-width:100%;margin:14px auto;padding:0 12px 32px}
+  .hero{padding:18px;border-radius:13px;gap:14px}
+  .hero h1{font-size:clamp(25px,8vw,34px)}
+  .hero p{font-size:14px}
+  .panel,.stat{padding:13px;border-radius:12px}
+  .section{margin-top:17px}
+  .section-head{align-items:flex-start}
+  .form-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  input,select,textarea{width:100%;max-width:100%;min-width:0;font-size:16px}
+  button,.btn{min-height:42px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat strong{font-size:23px}
+  .team-members{grid-template-columns:minmax(0,1fr)!important}
+  .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .table-wrap table{min-width:580px;font-size:12px}
+  th,td{padding:8px 6px}
+  .actions{gap:6px}
+  .actions button{padding:8px 10px;font-size:12px}
+  .match-card{padding:12px}
+  .match-card-head{align-items:flex-start}
+  .group-control{width:100%}
+  .playoff-step{width:100%;max-width:300px}
+  .auth-wrap{min-height:100svh;padding:12px}
+  .auth-card{width:100%;max-width:480px;padding:20px 16px}
+  .auth-brand img{height:100px}
+}
+@media(max-width:380px){
+  nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:minmax(0,1fr)}
+  .hero-actions{width:100%}
+  .brand-logo{width:104px}
+}
+
 </style>
 </head>
 <body>
