@@ -321,9 +321,39 @@ $("download-roster-csv").addEventListener("click", async () => {
       ...rows
     ].map(row => row.map(csvCell).join(",")).join("\r\n");
     downloadBlob("padelworx-team-roster-" + backupTimestamp() + ".csv", "\uFEFF" + csv, "text/csv;charset=utf-8");
-    $("backup-status").textContent = "Roster downloaded: " + backup.teams.length + " teams and " + rows.filter(row => row[1] !== "").length + " player registrations.";
+    $("backup-status").textContent = "Roster downloaded: " + backup.teams.length + " teams and " + rows.filter(row => row[2] !== "").length + " player registrations.";
   } catch (error) {
     $("backup-status").textContent = "Roster export failed: " + error.message + " Make sure migrations 002 and 003 have been run in Supabase.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+
+$("download-results-csv").addEventListener("click", async () => {
+  const button = $("download-results-csv");
+  button.disabled = true;
+  $("backup-status").textContent = "Preparing the match results CSV...";
+  try {
+    if (currentProfile?.role !== "admin") throw new Error("Administrator access required.");
+    const { data, error } = await client.rpc("admin_match_list");
+    if (error) throw new Error(error.message);
+    const rows = (data || []).map(match => [
+      match.group_name, match.played_on, match.submitter_team_name, match.opponent_team_name,
+      match.set1_for + "-" + match.set1_against,
+      match.set2_for + "-" + match.set2_against,
+      match.set3_for + "-" + match.set3_against,
+      match.status, match.dispute_reason || ""
+    ]);
+    const csvCell = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+    const csv = [
+      ["Group", "Date played", "Submitting team", "Opposing team", "Set 1", "Set 2", "Set 3", "Status", "Dispute reason"],
+      ...rows
+    ].map(row => row.map(csvCell).join(",")).join("\r\n");
+    downloadBlob("padelworx-match-results-" + backupTimestamp() + ".csv", "\uFEFF" + csv, "text/csv;charset=utf-8");
+    $("backup-status").textContent = "Results downloaded: " + rows.length + " match records.";
+  } catch (error) {
+    $("backup-status").textContent = "Results export failed: " + error.message + " Make sure migration 003 has been run in Supabase.";
   } finally {
     button.disabled = false;
   }
@@ -501,7 +531,7 @@ async function refreshAdminGroups() {
         setAppMessage(select.value ? "Team allocated to " + select.value + "." : "Team returned to the unallocated list.", "success");
         await refreshAdminGroups();
         await refreshPlayerTeam();
-        await loadLeaderboard(activeLeaderboardGroup);
+        await refreshLeagueData();
       }
     });
   });
@@ -846,6 +876,7 @@ $("sign-out").addEventListener("click", async () => {
   if (client) await client.auth.signOut();
   currentUser = null;
   currentProfile = null;
+  currentTeam = null;
   $("site-header").hidden = true;
   $("app-main").hidden = true;
   $("auth-view").hidden = false;
