@@ -8,6 +8,7 @@ Mobile-first Padelworx Summer League 2027 portal.
 - Server-side role assignment: allowlisted email addresses become Admin; all new users default to Player.
 - Admin team manager supports bulk creation and shows two player places for each team.
 - Either registered teammate can rename their team's unique name. Both teammates can see the two registered player names.
+- Team registration uses one temporary admin-created placeholder per pair. The first player joins and renames it to the pair's chosen team name; their partner refreshes the available list and joins that renamed team.
 - Admins can also rename teams and see the full player roster.
 - Available teams are hidden from the player selection list once both places are reserved.
 - Admins can assign registered teams to Neon or Electric at any time before their first submitted match.
