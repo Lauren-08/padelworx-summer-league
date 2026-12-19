@@ -1,6 +1,6 @@
 // Padelworx public Supabase client configuration.
-// Safe to publish ONLY with the project's anon/publishable key.
-// NEVER put the Supabase service_role or secret key in this file.
+// The publishable/anon key is intended for browser use and is protected by RLS.
+// NEVER add a service_role key or any Supabase secret key to this file.
 window.PADELWORX_SUPABASE_CONFIG = {
   url: "https://YOUR-PROJECT-REF.supabase.co",
   anonKey: "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY"
