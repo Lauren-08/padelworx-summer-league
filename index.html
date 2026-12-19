@@ -507,6 +507,58 @@ async function refreshAdminGroups() {
   });
 }
 
+
+function scoreIsValid(a, b) {
+  return (a === 6 && b >= 0 && b <= 4) ||
+    (a === 7 && (b === 5 || b === 6)) ||
+    (b === 6 && a >= 0 && a <= 4) ||
+    (b === 7 && (a === 5 || a === 6));
+}
+
+function setScoreText(row) {
+  return [row.set1_for + "-" + row.set1_against, row.set2_for + "-" + row.set2_against, row.set3_for + "-" + row.set3_against].join(" · ");
+}
+
+function renderLeagueResultCards(rows) {
+  if (!rows.length) return '<div class="empty">No match results have been submitted yet.</div>';
+  return rows.map(row => {
+    const status = row.status === "confirmed"
+      ? '<span class="pill confirmed">Confirmed</span>'
+      : row.status === "disputed"
+        ? '<span class="pill pending">Disputed</span>'
+        : '<span class="pill pending">Awaiting confirmation</span>';
+    const canRespond = currentTeam?.my_team_id === row.opponent_team_id && row.status === "pending_confirmation";
+    const actions = canRespond
+      ? '<div class="actions" style="margin-top:12px"><button type="button" class="secondary" data-confirm-match="' + escapeHtml(row.match_id) + '">Confirm result</button><button type="button" class="danger" data-dispute-match="' + escapeHtml(row.match_id) + '">Dispute result</button></div>'
+      : "";
+    const dispute = row.dispute_reason ? '<p class="notice warn">Dispute: ' + escapeHtml(row.dispute_reason) + '</p>' : "";
+    return '<article class="match-card"><div class="match-card-head"><span class="muted">' + escapeHtml(row.group_name) + ' group · Played ' + escapeHtml(row.played_on) + '</span>' + status + '</div><div class="match-teams">' + escapeHtml(row.submitter_team_name) + ' vs ' + escapeHtml(row.opponent_team_name) + '</div><div class="match-scoreline">' + escapeHtml(setScoreText(row)) + '</div><div class="muted">Scores are shown from the submitting team perspective.</div>' + dispute + actions + '</article>';
+  }).join("");
+}
+
+async function loadLeaderboard(groupName) {
+  if (!client || !currentUser) return;
+  activeLeaderboardGroup = groupName || activeLeaderboardGroup;
+  document.querySelectorAll("[data-leaderboard-group]").forEach(button => {
+    const active = button.dataset.leaderboardGroup === activeLeaderboardGroup;
+    button.setAttribute("aria-pressed", String(active));
+    button.className = active ? "secondary" : "soft";
+  });
+  const { data, error } = await client.rpc("group_leaderboard", { p_group_name: activeLeaderboardGroup });
+  if (error) {
+    $("leaderboard-content").innerHTML = '<div class="notice warn">Could not load the leaderboard: ' + escapeHtml(error.message) + '</div>';
+    return;
+  }
+  const rows = data || [];
+  if (!rows.length) {
+    $("leaderboard-content").innerHTML = '<div class="empty">No teams have been allocated to ' + escapeHtml(activeLeaderboardGroup) + ' yet.</div>';
+    return;
+  }
+  $("leaderboard-content").innerHTML = '<div class="table-wrap"><table><thead><tr><th>#</th><th>Team</th><th class="num">Played</th><th class="num">W-L</th><th class="num">Sets</th><th class="num">Points</th></tr></thead><tbody>' +
+    rows.map((row, index) => '<tr><td>' + (index + 1) + '</td><td><strong>' + escapeHtml(row.team_name) + '</strong><div class="muted">' + escapeHtml(row.player_one_name || "Player 1 pending") + ' · ' + escapeHtml(row.player_two_name || "Player 2 pending") + '</div></td><td class="num">' + Number(row.matches_played) + '</td><td class="num">' + Number(row.wins) + '-' + Number(row.losses) + '</td><td class="num">' + Number(row.sets_won) + '-' + Number(row.sets_lost) + '</td><td class="num"><strong>' + Number(row.league_points) + '</strong></td></tr>').join("") +
+    '</tbody></table></div><p class="field-help">Points per match: 3–0 = 4, 2–1 = 3, 1–2 = 2 and 0–3 = 1.</p>';
+}
+
 async function loadProfile(user) {
   currentUser = user;
   const { data: profile, error } = await client
