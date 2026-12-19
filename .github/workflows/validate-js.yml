@@ -1,0 +1,33 @@
+name: Validate Padelworx app JavaScript
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  javascript-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract inline application script
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", html, flags=re.I | re.S)
+          app_script = next((script for script in reversed(scripts) if script.strip()), "")
+          if not app_script:
+              raise SystemExit("No inline application script found in index.html")
+          Path("/tmp/padelworx-app.js").write_text(app_script, encoding="utf-8")
+          PY
+      - name: Check JavaScript syntax
+        run: node --check /tmp/padelworx-app.js
