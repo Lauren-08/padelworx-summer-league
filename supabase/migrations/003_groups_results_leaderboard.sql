@@ -308,7 +308,7 @@ declare
   v_opponent_team uuid;
   v_status text;
 begin
-  if p_decision not in ('confirm', 'dispute') then
+  if p_decision is null or p_decision not in ('confirm', 'dispute') then
     raise exception 'Choose confirm or dispute.';
   end if;
 
@@ -365,7 +365,7 @@ security definer
 set search_path = public
 as $$
 begin
-  if p_group_name not in ('Neon', 'Electric') then
+  if p_group_name is null or p_group_name not in ('Neon', 'Electric') then
     raise exception 'Choose Neon or Electric.';
   end if;
 
