@@ -14,7 +14,11 @@ Create a project on Supabase and choose the Free plan. Save the database passwor
 
 The SQL creates profiles, an administrator allowlist, teams and two-slot team membership, plus the secure functions used by the website. It deliberately does not assign any team to Neon or Electric.
 
-After the original setup has completed, run the follow-on migrations in order in SQL Editor:\n- `supabase/migrations/002_team_names_and_backup.sql` enables teammate-visible player names, team renaming and the first admin backup export.\n- `supabase/migrations/003_groups_results_leaderboard.sql` adds Neon/Electric allocation, self-arranged match result submission, opposing-team confirmation/disputes, live group leaderboards and backups that include match results.\nDo not skip either migration.
+After the original setup has completed, run the follow-on migrations in order in SQL Editor:
+- `supabase/migrations/002_team_names_and_backup.sql` enables teammate-visible player names, team renaming and the first admin backup export.
+- `supabase/migrations/003_groups_results_leaderboard.sql` adds Neon/Electric allocation, self-arranged match result submission, opposing-team confirmation/disputes, live group leaderboards and backups that include match results.
+- `supabase/migrations/004_player_team_directory.sql` adds the signed-in player directory showing registered team names, player names and group allocations without exposing email addresses.
+Do not skip a migration.
 
 ## 3. Approve the first administrator privately
 In Supabase **SQL Editor**, run this separate statement, replacing the placeholder with the approved administrator's email address:
@@ -29,7 +33,7 @@ Do this in Supabase, not in GitHub. The address must be allowlisted before the f
 
 ## 4. Configure email login and redirects
 In Supabase, open **Authentication → URL Configuration**:
-- Site URL: `https://lauren-08.github.io/padelworx-leagues/`
+- Site URL: `https://lauren-08.github.io/padelworx-summer-league/`
 - Add that same URL to the Redirect URLs list.
 
 Open **Authentication → Sign In / Providers** (the exact menu label may vary) and make sure Email is enabled. Keep email confirmation enabled so new accounts verify their email before signing in.
