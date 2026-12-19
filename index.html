@@ -68,6 +68,7 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
 </header>
 
 <main id="app-main" hidden>
+ <section class="view" id="view-overview">
  <section class="hero"><div><div class="eyebrow">The season starts here</div><h1>Bring the energy.<br>Own the court.</h1><p>Team registration is open. Group allocation will happen closer to league start.</p></div><div class="hero-actions"><span class="tag">TEAM SIGN-UP</span></div></section>
  <div id="app-message" class="notice" role="status" aria-live="polite">Welcome to the Padelworx Summer League.</div>
 
@@ -85,6 +86,11 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
   </form>
   <div class="team-list-head"><h3>Team registration overview</h3><p class="muted">Player names and email addresses are visible to administrators only.</p></div>
   <div class="table-wrap"><table><thead><tr><th>Team</th><th>Player 1</th><th>Player 2</th><th>Status</th><th></th></tr></thead><tbody id="admin-team-rows"><tr><td colspan="5">Loading teams...</td></tr></tbody></table></div>
+  <section class="section panel" style="border-top:1px solid var(--line);padding-top:18px">
+   <div class="section-head"><div><h3>Data backups</h3><p class="muted">Download a copy of your team and player records for safekeeping.</p></div></div>
+   <div class="actions"><button type="button" class="secondary" id="download-json-backup">Download full JSON backup</button><button type="button" class="soft" id="download-roster-csv">Download team roster CSV</button></div>
+   <p class="field-help" id="backup-status">Current backup includes team names, registered players, player email addresses and profile roles. Match scores are not yet stored in the database, so they cannot be included until the results module is connected.</p>
+  </section>
   <div class="section" style="border-top:1px solid var(--line);padding-top:18px">
    <h3>Assign another administrator</h3>
    <p class="muted">Add an approved email address. If that person already has an account, their next access check will recognise the admin role; otherwise they become an admin when they register.</p>
@@ -102,7 +108,6 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
   </div>
  </section>
 
- <section class="view" id="view-overview">
   <div class="stats">
    <div class="stat"><strong id="summary-team-count">0</strong><span>Teams registered</span></div>
    <div class="stat"><strong id="summary-player-spaces">0</strong><span>Player places filled</span></div>
@@ -192,6 +197,86 @@ function lockAuthForms(locked) {
   if (locked) setAuthMessage("Login becomes available after the Supabase project is connected.", "error");
 }
 
+function downloadBlob(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function getAdminBackup() {
+  if (currentProfile?.role !== "admin") {
+    throw new Error("Administrator access required.");
+  }
+  const { data, error } = await client.rpc("admin_export_backup");
+  if (error) throw new Error(error.message);
+  const backup = Array.isArray(data) ? data[0] : data;
+  if (!backup || !Array.isArray(backup.teams) || !Array.isArray(backup.profiles)) {
+    throw new Error("The backup response was incomplete. Check that migration 002 has been run in Supabase.");
+  }
+  return backup;
+}
+
+function backupTimestamp() {
+  return new Date().toISOString().replace(/[:.]/g, "-");
+}
+
+$("download-json-backup").addEventListener("click", async () => {
+  const button = $("download-json-backup");
+  button.disabled = true;
+  $("backup-status").textContent = "Preparing the full database backup...";
+  try {
+    const backup = await getAdminBackup();
+    const filename = "padelworx-backup-" + backupTimestamp() + ".json";
+    downloadBlob(filename, JSON.stringify(backup, null, 2), "application/json;charset=utf-8");
+    $("backup-status").textContent = "Backup downloaded: " + backup.teams.length + " teams and " + backup.profiles.length + " profiles. Match scores will be included once results are stored in Supabase.";
+  } catch (error) {
+    $("backup-status").textContent = "Backup failed: " + error.message + " Make sure migration 002 has been run in Supabase.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("download-roster-csv").addEventListener("click", async () => {
+  const button = $("download-roster-csv");
+  button.disabled = true;
+  $("backup-status").textContent = "Preparing the team roster CSV...";
+  try {
+    const backup = await getAdminBackup();
+    const rows = [];
+    backup.teams.forEach(team => {
+      const players = Array.isArray(team.players) ? team.players : [];
+      if (!players.length) {
+        rows.push([team.name, "", "", "", team.created_at || ""]);
+      } else {
+        players.forEach(player => rows.push([
+          team.name,
+          player.slot,
+          player.full_name || "",
+          player.email || "",
+          player.joined_at || ""
+        ]));
+      }
+    });
+    const csvCell = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+    const csv = [
+      ["Team name", "Player slot", "Player name", "Email address", "Registered at"],
+      ...rows
+    ].map(row => row.map(csvCell).join(",")).join("\r\n");
+    downloadBlob("padelworx-team-roster-" + backupTimestamp() + ".csv", "\uFEFF" + csv, "text/csv;charset=utf-8");
+    $("backup-status").textContent = "Roster downloaded: " + backup.teams.length + " teams and " + rows.filter(row => row[1] !== "").length + " player registrations.";
+  } catch (error) {
+    $("backup-status").textContent = "Roster export failed: " + error.message + " Make sure migration 002 has been run in Supabase.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
 async function refreshAdminTeams() {
   const { data, error } = await client.rpc("admin_team_roster");
   if (error) {
@@ -220,7 +305,8 @@ async function refreshAdminTeams() {
     const remove = Number(row.registered_players) === 0
       ? '<button type="button" class="danger" data-delete-team="' + escapeHtml(row.roster_team_id) + '">Remove</button>'
       : '';
-    return '<tr><td><strong>' + escapeHtml(row.roster_team_name) + '</strong></td><td>' + first + '</td><td>' + second + '</td><td>' + status + '</td><td>' + remove + '</td></tr>';
+    const rename = '<button type="button" class="soft" data-rename-team="' + escapeHtml(row.roster_team_id) + '" data-current-name="' + escapeHtml(row.roster_team_name) + '">Rename</button>';
+    return '<tr><td><strong>' + escapeHtml(row.roster_team_name) + '</strong></td><td>' + first + '</td><td>' + second + '</td><td>' + status + '</td><td><div class="actions">' + rename + remove + '</div></td></tr>';
   }).join("") : '<tr><td colspan="5"><div class="empty">No teams added yet. Add your team names above.</div></td></tr>';
 
   document.querySelectorAll("[data-delete-team]").forEach(button => {
@@ -233,6 +319,26 @@ async function refreshAdminTeams() {
       } else {
         setAppMessage("Empty team removed.", "success");
         await refreshAdminTeams();
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-rename-team]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const teamId = button.dataset.renameTeam;
+      const currentName = button.dataset.currentName || "";
+      const nextName = prompt("Enter the new unique team name:", currentName);
+      if (nextName === null || !nextName.trim() || nextName.trim() === currentName) return;
+      const { error: renameError } = await client.rpc("rename_team", {
+        p_team_id: teamId,
+        p_new_name: nextName.trim()
+      });
+      if (renameError) {
+        setAppMessage("Team name was not changed: " + renameError.message, "error");
+      } else {
+        setAppMessage("Team name updated to " + nextName.trim() + ".", "success");
+        await refreshAdminTeams();
+        await refreshPlayerTeam();
       }
     });
   });
@@ -249,11 +355,42 @@ async function refreshPlayerTeam() {
     $("my-team-assigned").hidden = false;
     $("team-choice").hidden = true;
     const isFull = Number(myTeam.registered_players) >= 2;
+    const playerOne = myTeam.player_one_name
+      ? escapeHtml(myTeam.player_one_name)
+      : "Waiting for player";
+    const playerTwo = myTeam.player_two_name
+      ? escapeHtml(myTeam.player_two_name)
+      : "Waiting for teammate";
     $("my-team-assigned").innerHTML =
-      '<div class="notice success"><strong>You are registered for ' + escapeHtml(myTeam.my_team_name) + '.</strong><br>' +
+      '<div class="notice success"><strong>Your team: ' + escapeHtml(myTeam.my_team_name) + '</strong><br>' +
       'Team places filled: ' + Number(myTeam.registered_players) + '/2. ' +
       (isFull ? 'Your team is complete.' : 'One more player can select this same team name to complete your team.') +
-      '</div>';
+      '</div>' +
+      '<div class="team-members" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0">' +
+      '<div class="panel"><div class="muted">PLAYER 1</div><strong>' + playerOne + '</strong></div>' +
+      '<div class="panel"><div class="muted">PLAYER 2</div><strong>' + playerTwo + '</strong></div></div>' +
+      '<form id="rename-my-team-form" class="form-grid"><label>Team name<input id="my-team-new-name" type="text" maxlength="60" minlength="2" value="' + escapeHtml(myTeam.my_team_name) + '" required></label>' +
+      '<div style="display:flex;align-items:end"><button type="submit" class="soft">Update team name</button></div></form>' +
+      '<p class="field-help">Either registered teammate can update this unique team name. Both players will see the change.</p>';
+    $("rename-my-team-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const nextName = $("my-team-new-name").value.trim();
+      if (!nextName) return setAppMessage("Enter a team name first.", "error");
+      const button = $("rename-my-team-form").querySelector('button[type="submit"]');
+      button.disabled = true;
+      const { error: renameError } = await client.rpc("rename_team", {
+        p_team_id: myTeam.my_team_id,
+        p_new_name: nextName
+      });
+      button.disabled = false;
+      if (renameError) {
+        setAppMessage("Team name was not changed: " + renameError.message, "error");
+      } else {
+        setAppMessage("Your team name has been updated.", "success");
+        await refreshPlayerTeam();
+        if (currentProfile?.role === "admin") await refreshAdminTeams();
+      }
+    });
     return;
   }
 
