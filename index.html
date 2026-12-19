@@ -29,6 +29,21 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
 .view[hidden]{display:none!important}footer{text-align:center;color:var(--muted);font-size:11px;padding:28px 0 0}
 @media(max-width:780px){header{align-items:flex-start}.brand-logo{width:135px;height:65px}nav{width:100%;order:3}nav button{padding:8px 10px;font-size:13px}.account-tools{margin-left:auto}.stats{grid-template-columns:repeat(3,1fr)}.groups{grid-template-columns:1fr}.hero{padding:22px}.stat{padding:13px}}
 @media(max-width:520px){.form-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.account-email{max-width:145px}.brand-caption{font-size:10px}.auth-wrap{padding:12px}.auth-card{padding:20px 16px}}
+
+.match-score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.match-score-set{border:1px solid var(--line);background:#f8f9fc;border-radius:10px;padding:12px}
+.match-score-set strong{display:block;color:var(--navy);margin-bottom:8px}
+.match-score-set .score-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.match-card{border:1px solid var(--line);border-radius:12px;padding:15px;margin:10px 0;background:#fff}
+.match-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.match-teams{font-weight:850;color:var(--navy);margin:8px 0}
+.match-scoreline{font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:.03em}
+.group-control{display:flex;gap:7px;align-items:center;min-width:190px}
+.group-control select{margin:0;min-width:120px}
+.leaderboard-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.leaderboard-tabs button[aria-pressed="true"]{background:var(--navy);color:white}
+.admin-match-edit{margin-top:10px}
+@media(max-width:620px){.match-score-grid{grid-template-columns:1fr}.group-control{min-width:0;flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -69,11 +84,11 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
 
 <main id="app-main" hidden>
  <section class="view" id="view-overview">
- <section class="hero"><div><div class="eyebrow">The season starts here</div><h1>Bring the energy.<br>Own the court.</h1><p>Team registration is open. Group allocation will happen closer to league start.</p></div><div class="hero-actions"><span class="tag">TEAM SIGN-UP</span></div></section>
+ <section class="hero"><div><div class="eyebrow">The season starts here</div><h1>Bring the energy.<br>Own the court.</h1><p>Teams arrange their own matches. Once Neon and Electric are allocated, players can submit results and track the live group standings.</p></div><div class="hero-actions"><span class="tag">TEAM SIGN-UP</span></div></section>
  <div id="app-message" class="notice" role="status" aria-live="polite">Welcome to the Padelworx Summer League.</div>
 
  <section id="admin-panel" class="section panel admin-section" hidden>
-  <div class="admin-header"><div><div class="eyebrow" style="color:var(--blue)">Administrator area</div><h2>Team management</h2><p class="muted">Add and manage team names now. Neon/Electric groups will be allocated later.</p></div><span class="pill role-label">ADMIN ACCESS</span></div>
+  <div class="admin-header"><div><div class="eyebrow" style="color:var(--blue)">Administrator area</div><h2>Team management</h2><p class="muted">Manage registrations, allocate Neon/Electric groups and oversee the league.</p></div><span class="pill role-label">ADMIN ACCESS</span></div>
   <div class="stats">
    <div class="stat"><strong id="admin-team-count">0</strong><span>Teams created</span></div>
    <div class="stat"><strong id="admin-full-count">0</strong><span>Teams with 2 players</span></div>
@@ -87,9 +102,14 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
   <div class="team-list-head"><h3>Team registration overview</h3><p class="muted">Player names and email addresses are visible to administrators only.</p></div>
   <div class="table-wrap"><table><thead><tr><th>Team</th><th>Player 1</th><th>Player 2</th><th>Status</th><th></th></tr></thead><tbody id="admin-team-rows"><tr><td colspan="5">Loading teams...</td></tr></tbody></table></div>
   <section class="section panel" style="border-top:1px solid var(--line);padding-top:18px">
-   <div class="section-head"><div><h3>Data backups</h3><p class="muted">Download a copy of your team and player records for safekeeping.</p></div></div>
-   <div class="actions"><button type="button" class="secondary" id="download-json-backup">Download full JSON backup</button><button type="button" class="soft" id="download-roster-csv">Download team roster CSV</button></div>
-   <p class="field-help" id="backup-status">Current backup includes team names, registered players, player email addresses and profile roles. Match scores are not yet stored in the database, so they cannot be included until the results module is connected.</p>
+   <div class="section-head"><div><h3>Neon &amp; Electric group allocation</h3><p class="muted">Assign each team when the groups are final. You can leave teams unallocated until then.</p></div></div>
+   <div class="table-wrap"><table><thead><tr><th>Team</th><th>Players</th><th>Group</th><th></th></tr></thead><tbody id="admin-group-rows"><tr><td colspan="4">Loading group allocation...</td></tr></tbody></table></div>
+   <p class="field-help">A team cannot be moved to another group after a match result has been submitted. This protects the accuracy of the standings.</p>
+  </section>
+  <section class="section panel" style="border-top:1px solid var(--line);padding-top:18px">
+   <div class="section-head"><div><h3>Data backups</h3><p class="muted">Download a copy of registrations, group allocations and match results.</p></div></div>
+   <div class="actions"><button type="button" class="secondary" id="download-json-backup">Download full JSON backup</button><button type="button" class="soft" id="download-roster-csv">Download team roster CSV</button><button type="button" class="soft" id="download-results-csv">Download results CSV</button></div>
+   <p class="field-help" id="backup-status">The full backup includes player profiles, team memberships, group assignments and all submitted match results. Keep downloaded files private.</p>
   </section>
   <div class="section" style="border-top:1px solid var(--line);padding-top:18px">
    <h3>Assign another administrator</h3>
@@ -113,15 +133,43 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
    <div class="stat"><strong id="summary-player-spaces">0</strong><span>Player places filled</span></div>
    <div class="stat"><strong>2</strong><span>Players per team</span></div>
   </div>
-  <section class="section panel"><div class="section-head"><h2>League setup</h2><span class="muted">Team registration phase</span></div><p>Teams are being registered now. Group allocation into <strong>Neon</strong> and <strong>Electric</strong> will be completed by the administrator closer to the start of the league. No team is assigned to a group yet.</p></section>
+  <section class="section panel"><div class="section-head"><h2>League setup</h2><span class="muted">Self-managed matches</span></div><p>Teams arrange their own matches with opponents in their allocated group. There are no app-generated fixtures. After playing, one player submits the date and three set scores; the opposing team confirms or disputes the result.</p></section>
  </section>
 
  <section class="view" id="view-leaderboard" hidden>
-  <section class="section panel"><div class="section-head"><h2>League leaderboards</h2><span class="pill pending">Groups not allocated yet</span></div><div class="empty">The Neon and Electric leaderboards will appear once the administrator assigns teams to the two groups. Team registration does not depend on group allocation.</div></section>
+  <section class="section panel">
+   <div class="section-head"><div><h2>League leaderboards</h2><p class="muted">Only confirmed match results count towards points.</p></div></div>
+   <div class="leaderboard-tabs"><button type="button" class="secondary" data-leaderboard-group="Neon" aria-pressed="true">NEON</button><button type="button" class="soft" data-leaderboard-group="Electric" aria-pressed="false">ELECTRIC</button></div>
+   <div id="leaderboard-content" style="margin-top:16px"><div class="empty">Group standings will appear once teams have been allocated and results confirmed.</div></div>
+  </section>
  </section>
 
  <section class="view" id="view-results" hidden>
-  <section class="section panel"><div class="section-head"><h2>Match results</h2><span class="pill pending">League not started</span></div><div class="empty">Result submission will open once the groups, fixtures and match schedule are ready.</div></section>
+  <section class="section panel" id="match-entry-panel">
+   <div class="section-head"><div><h2>Submit a match result</h2><p class="muted">Arrange and play your own match. Then record the actual score here.</p></div><span class="pill pending">Team submission</span></div>
+   <div id="match-entry-message" class="notice">Your team must be allocated to Neon or Electric before you can submit a result.</div>
+   <form id="match-result-form" hidden>
+    <div class="form-grid">
+     <label>Date played<input type="date" id="match-played-on" required></label>
+     <label>Opposing team<select id="match-opponent" required><option value="">Choose an opponent</option></select></label>
+    </div>
+    <p class="field-help">Enter the games won by your team and the opposing team in each of the three full sets.</p>
+    <div class="match-score-grid">
+     <div class="match-score-set"><strong>Set 1</strong><div class="score-inputs"><label>Your team<input type="number" id="match-set1-for" min="0" max="7" required></label><label>Opponent<input type="number" id="match-set1-against" min="0" max="7" required></label></div></div>
+     <div class="match-score-set"><strong>Set 2</strong><div class="score-inputs"><label>Your team<input type="number" id="match-set2-for" min="0" max="7" required></label><label>Opponent<input type="number" id="match-set2-against" min="0" max="7" required></label></div></div>
+     <div class="match-score-set"><strong>Set 3</strong><div class="score-inputs"><label>Your team<input type="number" id="match-set3-for" min="0" max="7" required></label><label>Opponent<input type="number" id="match-set3-against" min="0" max="7" required></label></div></div>
+    </div>
+    <div class="form-actions"><button type="submit" class="secondary">Submit result for confirmation</button></div>
+   </form>
+  </section>
+  <section class="section panel">
+   <div class="section-head"><div><h2>Results &amp; confirmations</h2><p class="muted">Confirmed group results are visible to everyone in that group. Pending results are visible to the teams involved.</p></div></div>
+   <div id="league-results-list"><div class="empty">Loading match results...</div></div>
+  </section>
+  <section id="admin-match-panel" class="section panel admin-section" hidden>
+   <div class="section-head"><div><h2>Administrator result management</h2><p class="muted">Review disputed results, correct dates or scores, and confirm results where needed.</p></div></div>
+   <div id="admin-match-list"><div class="empty">Loading results...</div></div>
+  </section>
  </section>
 
  <section class="view" id="view-rules" hidden>
@@ -129,8 +177,9 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
    <ol class="rules-list">
     <li>All matches must be booked through Playtomic at Padelworx.</li>
     <li>Both teams must agree on the date and time of the match.</li>
-    <li>Groups have four months to complete all round-robin matches before playoffs.</li>
-    <li>All matches are three full sets with a 90-minute booking.</li>
+    <li>Teams arrange their own matches with other teams in the same group. The app does not generate fixtures or schedule games.</li>
+    <li>Groups have four months to complete their round-robin matches before playoffs.</li>
+    <li>All matches are three full sets with a 90-minute booking. Record the actual games score for each set.</li>
     <li>If a player is injured, their remaining teammate may use a substitute of the same or lower level, or the team may withdraw.</li>
     <li>Only one player from each team submits the result. The opposing team must validate or dispute it.</li>
     <li>Only confirmed results count towards the group leaderboard.</li>
