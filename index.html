@@ -128,9 +128,9 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
   <div class="section-head"><div><div class="eyebrow" style="color:var(--blue)">Player registration</div><h2>Your team</h2></div><span class="pill role-label">TWO PLAYERS PER TEAM</span></div>
   <div id="my-team-assigned" hidden></div>
   <div id="team-choice" hidden>
-   <p>Choose the team name you belong to. Your teammate must select the <strong>same team name</strong> when creating their profile. Once two people have selected it, that team disappears from the available list.</p>
-   <form id="join-team-form" class="form-grid"><label>Available teams<select id="available-team-select" required></select><span class="field-help">Only teams with at least one open place are shown.</span></label><div style="display:flex;align-items:end"><button class="secondary" type="submit">Join this team</button></div></form>
-   <div id="team-choice-empty" class="empty" hidden>No teams are available yet. The administrator must add the team list first.</div>
+   <p>Choose the temporary registration name the administrator added for your pair. The administrator should add <strong>one placeholder per pair</strong>, not one separate entry per player. After the first player joins, they can rename the placeholder to the team's chosen name. Their partner can then refresh this list and select that final team name to join the second place.</p>
+   <form id="join-team-form" class="form-grid"><label>Available teams<select id="available-team-select" required></select><span class="field-help">The list only shows teams with at least one open player place.</span></label><div style="display:flex;align-items:end;gap:8px;flex-wrap:wrap"><button class="secondary" type="submit">Join this team</button><button class="soft" type="button" id="refresh-available-teams">Refresh list</button></div></form>
+   <div id="team-choice-empty" class="empty" hidden>No teams with open places are showing. Refresh the list. If your pair's placeholder is missing, ask the administrator to add one entry for your pair.</div>
   </div>
  </section>
 
@@ -555,7 +555,7 @@ async function refreshPlayerTeam() {
       '<div class="panel"><div class="muted">PLAYER 2</div><strong>' + playerTwo + '</strong></div></div>' +
       '<form id="rename-my-team-form" class="form-grid"><label>Team name<input id="my-team-new-name" type="text" maxlength="60" minlength="2" value="' + escapeHtml(myTeam.my_team_name) + '" required></label>' +
       '<div style="display:flex;align-items:end"><button type="submit" class="soft">Update team name</button></div></form>' +
-      '<p class="field-help">Either registered teammate can update this unique team name. Both players will see the change.</p>';
+      '<p class="field-help">Either registered teammate can update this unique team name. Once you have chosen the final name, send it to your partner so they can refresh the team list and select it.</p>';
     $("rename-my-team-form").addEventListener("submit", async event => {
       event.preventDefault();
       const nextName = $("my-team-new-name").value.trim();
@@ -570,7 +570,7 @@ async function refreshPlayerTeam() {
       if (renameError) {
         setAppMessage("Team name was not changed: " + renameError.message, "error");
       } else {
-        setAppMessage("Your team name has been updated.", "success");
+        setAppMessage("Your team name has been updated. Your partner can now refresh the team list and select " + nextName + ".", "success");
         await refreshPlayerTeam();
         if (currentProfile?.role === "admin") {
           await refreshAdminTeams();
@@ -1012,6 +1012,13 @@ $("add-teams-form").addEventListener("submit", async event => {
   await refreshAdminTeams();
   await refreshAdminGroups();
   await refreshPlayerTeam();
+});
+
+$("refresh-available-teams").addEventListener("click", async () => {
+  const button = $("refresh-available-teams");
+  button.disabled = true;
+  await refreshPlayerTeam();
+  button.disabled = false;
 });
 
 $("join-team-form").addEventListener("submit", async event => {
