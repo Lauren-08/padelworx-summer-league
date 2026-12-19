@@ -43,7 +43,13 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
 .leaderboard-tabs{display:flex;gap:8px;flex-wrap:wrap}
 .leaderboard-tabs button[aria-pressed="true"]{background:var(--navy);color:white}
 .admin-match-edit{margin-top:10px}
-@media(max-width:620px){.match-score-grid{grid-template-columns:1fr}.group-control{min-width:0;flex-wrap:wrap}}
+.playoff-progression{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+.playoff-step{background:#f2f5fb;border:1px solid var(--line);border-radius:11px;padding:13px 16px;text-align:center;min-width:145px}
+.playoff-step strong{display:block;color:var(--navy)}
+.playoff-step span{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.playoff-step.champion{background:#eef5ff;border-color:#a9c7f2}
+.playoff-arrow{font-size:22px;color:var(--blue);font-weight:900}
+@media(max-width:620px){.match-score-grid{grid-template-columns:1fr}.group-control{min-width:0;flex-wrap:wrap}.playoff-progression{flex-direction:column}.playoff-arrow{transform:rotate(90deg)}}
 </style>
 </head>
 <body>
@@ -77,7 +83,7 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
 <header id="site-header" hidden>
  <div class="brand"><img class="brand-logo" src="./assets/padelworx-logo.webp" alt="Padelworx logo"><div class="brand-caption">SUMMER<br>LEAGUE</div></div>
  <nav aria-label="Main navigation">
-  <button type="button" class="active" data-view="overview" aria-current="page">Overview</button><button type="button" data-view="leaderboard">Leaderboard</button><button type="button" data-view="results">Results</button><button type="button" data-view="rules">Rules</button>
+  <button type="button" class="active" data-view="overview" aria-current="page">Overview</button><button type="button" data-view="leaderboard">Leaderboard</button><button type="button" data-view="results">Results</button><button type="button" data-view="playoffs">Playoffs</button><button type="button" data-view="rules">Rules</button>
  </nav>
  <div class="account-tools"><span id="account-role" class="pill role-label"></span><span id="account-email" class="account-email"></span><button class="soft" id="sign-out">Sign out</button></div>
 </header>
@@ -169,6 +175,97 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
   <section id="admin-match-panel" class="section panel admin-section" hidden>
    <div class="section-head"><div><h2>Administrator result management</h2><p class="muted">Review disputed results, correct dates or scores, and confirm results where needed.</p></div></div>
    <div id="admin-match-list"><div class="empty">Loading results...</div></div>
+  </section>
+ </section>
+
+ <section class="view" id="view-playoffs" hidden>
+  <section class="hero">
+   <div><div class="eyebrow">The road to the trophies</div><h1>Two brackets.<br>One league.</h1><p>Every team enters a knockout pathway. The top 8 in each group compete for the Championship; the remaining teams compete in the Backdraw / Plate.</p></div>
+   <div class="hero-actions"><span class="tag">PLAYOFF FORMAT</span></div>
+  </section>
+  <div class="notice warn"><strong>Playoff preview:</strong> This page explains the format. Official team names, seeded pairings and score entry will be activated after all group-stage matches are completed and final standings are confirmed.</div>
+  <div class="stats">
+   <div class="stat"><strong>16</strong><span>Main Championship qualifiers</span></div>
+   <div class="stat"><strong>18</strong><span>Backdraw / Plate entrants</span></div>
+   <div class="stat"><strong>2</strong><span>Play-in matches to reach Plate R16</span></div>
+  </div>
+
+  <section class="section panel">
+   <div class="section-head"><div><h2>1. Main Championship Bracket</h2><p class="muted">Top 8 from each group qualify automatically.</p></div><span class="pill confirmed">16 teams</span></div>
+   <p>Group A and Group B are the two league groups. When the bracket is generated, the labels will be linked to Neon and Electric, and the actual team names will replace the seed labels.</p>
+   <div class="table-wrap"><table>
+    <thead><tr><th>Round of 16 match</th><th>Seed 1</th><th>Seed 2</th></tr></thead>
+    <tbody>
+     <tr><td>R16-1</td><td><strong>A1</strong></td><td>B8</td></tr>
+     <tr><td>R16-2</td><td><strong>B1</strong></td><td>A8</td></tr>
+     <tr><td>R16-3</td><td><strong>A2</strong></td><td>B7</td></tr>
+     <tr><td>R16-4</td><td><strong>B2</strong></td><td>A7</td></tr>
+     <tr><td>R16-5</td><td><strong>A3</strong></td><td>B6</td></tr>
+     <tr><td>R16-6</td><td><strong>B3</strong></td><td>A6</td></tr>
+     <tr><td>R16-7</td><td><strong>A4</strong></td><td>B5</td></tr>
+     <tr><td>R16-8</td><td><strong>B4</strong></td><td>A5</td></tr>
+    </tbody>
+   </table></div>
+   <div class="playoff-progression">
+    <div class="playoff-step"><strong>Round of 16</strong><span>16 teams · 8 matches</span></div>
+    <div class="playoff-arrow">↓</div>
+    <div class="playoff-step"><strong>Quarter-finals</strong><span>8 teams · 4 matches</span></div>
+    <div class="playoff-arrow">↓</div>
+    <div class="playoff-step"><strong>Semi-finals</strong><span>4 teams · 2 matches</span></div>
+    <div class="playoff-arrow">↓</div>
+    <div class="playoff-step champion"><strong>Championship Final</strong><span>2 teams · 1 champion</span></div>
+   </div>
+  </section>
+
+  <section class="section panel">
+   <div class="section-head"><div><h2>2. Backdraw / Plate Bracket</h2><p class="muted">The teams outside the top 8 in each group get a second knockout pathway.</p></div><span class="pill pending">18 entrants</span></div>
+   <h3>Preliminary play-in</h3>
+   <p>Seeds 16 and 17 from each group play cross-group. The two winners advance to the Backdraw Round of 16. The two losing teams are eliminated.</p>
+   <div class="table-wrap"><table>
+    <thead><tr><th>Play-in match</th><th>Team 1</th><th>Team 2</th><th>Outcome</th></tr></thead>
+    <tbody>
+     <tr><td>Play-in 1</td><td><strong>A16</strong></td><td>B17</td><td>Winner advances to Plate R16</td></tr>
+     <tr><td>Play-in 2</td><td><strong>B16</strong></td><td>A17</td><td>Winner advances to Plate R16</td></tr>
+    </tbody>
+   </table></div>
+
+   <h3 style="margin-top:22px">Backdraw Round of 16</h3>
+   <p>The two play-in winners join seeds 9–15 from both groups, creating a 16-team knockout bracket.</p>
+   <div class="table-wrap"><table>
+    <thead><tr><th>Plate R16 match</th><th>Seed 1</th><th>Seed 2</th></tr></thead>
+    <tbody>
+     <tr><td>P-R16-1</td><td><strong>A9</strong></td><td>Play-in Winner 2 (B16 / A17)</td></tr>
+     <tr><td>P-R16-2</td><td><strong>B9</strong></td><td>Play-in Winner 1 (A16 / B17)</td></tr>
+     <tr><td>P-R16-3</td><td><strong>A10</strong></td><td>B15</td></tr>
+     <tr><td>P-R16-4</td><td><strong>B10</strong></td><td>A15</td></tr>
+     <tr><td>P-R16-5</td><td><strong>A11</strong></td><td>B14</td></tr>
+     <tr><td>P-R16-6</td><td><strong>B11</strong></td><td>A14</td></tr>
+     <tr><td>P-R16-7</td><td><strong>A12</strong></td><td>B13</td></tr>
+     <tr><td>P-R16-8</td><td><strong>B12</strong></td><td>A13</td></tr>
+    </tbody>
+   </table></div>
+   <div class="playoff-progression">
+    <div class="playoff-step"><strong>Plate Round of 16</strong><span>16 teams · 8 matches</span></div>
+    <div class="playoff-arrow">↓</div>
+    <div class="playoff-step"><strong>Plate Quarter-finals</strong><span>8 teams · 4 matches</span></div>
+    <div class="playoff-arrow">↓</div>
+    <div class="playoff-step"><strong>Plate Semi-finals</strong><span>4 teams · 2 matches</span></div>
+    <div class="playoff-arrow">↓</div>
+    <div class="playoff-step champion"><strong>Plate Final</strong><span>2 teams · 1 champion</span></div>
+   </div>
+  </section>
+
+  <section class="section panel">
+   <h2>How the playoff results will work</h2>
+   <ol class="rules-list">
+    <li>When all group-stage results are confirmed, the final Neon and Electric standings determine the seeds.</li>
+    <li>The app generates both brackets using the cross-group pairings shown above.</li>
+    <li>Teams arrange their own playoff matches and submit the date and three-set score.</li>
+    <li>The opposing team confirms or disputes the result, just like the group stage.</li>
+    <li>When a result is confirmed, the winning team automatically moves into the next round's correct bracket position.</li>
+    <li>The Main Championship and Backdraw / Plate each produce their own finalist and winner.</li>
+   </ol>
+   <p class="field-help">Playoff match entry, automatic bracket advancement and the admin bracket-generation controls are the next technical stage. This preview does not yet accept playoff scores.</p>
   </section>
  </section>
 
