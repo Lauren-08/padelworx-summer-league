@@ -44,7 +44,7 @@ Exports contain personal information such as player names and email addresses. K
 - Team rename checks that the caller is a team member or administrator.
 - Group assignment and result actions enforce administrator/team permissions inside database functions.
 - Team registration reserves one of two places atomically using a database function.
-- Run setup.sql and migrations 002 and 003 before using group allocation and results with the live league.
+- Run setup.sql and migrations 002 and 003 before using group allocation and results with the live league. Run migration 004 to enable the player-facing team directory.
 
 ## League phases
 Group-stage results are supported. The quarter-final, semi-final and final playoff workflow will be added as a separate phase before playoffs begin.
