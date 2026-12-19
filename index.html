@@ -73,9 +73,23 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
   .form-grid{grid-template-columns:minmax(0,1fr);gap:10px}
   input,select,textarea{width:100%;max-width:100%;min-width:0;font-size:16px}
   button,.btn{min-height:42px}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .stat strong{font-size:23px}
+  .stats{grid-template-columns:minmax(0,1fr);gap:7px}
+  .stat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px}
+  .stat strong{font-size:22px;line-height:1}
+  .stat span{text-align:right}
   .team-members{grid-template-columns:minmax(0,1fr)!important}
+  .admin-list-wrap{overflow:visible}
+  .admin-list-wrap table{width:100%;min-width:0;border-collapse:separate;border-spacing:0}
+  .admin-list-wrap thead{display:none}
+  .admin-list-wrap tbody{display:grid;gap:10px}
+  .admin-list-wrap tbody tr{display:block;padding:7px 12px;background:#fff;border:1px solid var(--line);border-radius:12px}
+  .admin-list-wrap tbody td{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%;padding:8px 0;border-bottom:1px solid #edf0f6;text-align:right;overflow-wrap:anywhere}
+  .admin-list-wrap tbody td::before{content:attr(data-label);flex:0 0 88px;text-align:left;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:.07em;text-transform:uppercase}
+  .admin-list-wrap tbody td:last-child{border-bottom:0}
+  .admin-list-wrap tbody td[colspan]{display:block;text-align:center}
+  .admin-list-wrap tbody td[colspan]::before{content:none}
+  .admin-list-wrap tbody td .actions{justify-content:flex-end}
+  .admin-list-wrap tbody td select{max-width:62%;margin:0}
   .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
   .table-wrap table{min-width:580px;font-size:12px}
   th,td{padding:8px 6px}
@@ -170,10 +184,10 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
    <div class="form-actions"><button type="submit" class="secondary">Add teams</button></div>
   </form>
   <div class="team-list-head"><h3>Team registration overview</h3><p class="muted">Player names and email addresses are visible to administrators only.</p></div>
-  <div class="table-wrap"><table><thead><tr><th>Team</th><th>Player 1</th><th>Player 2</th><th>Status</th><th></th></tr></thead><tbody id="admin-team-rows"><tr><td colspan="5">Loading teams...</td></tr></tbody></table></div>
+  <div class="table-wrap admin-list-wrap"><table><thead><tr><th>Team</th><th>Player 1</th><th>Player 2</th><th>Status</th><th></th></tr></thead><tbody id="admin-team-rows"><tr><td colspan="5">Loading teams...</td></tr></tbody></table></div>
   <section class="section panel" style="border-top:1px solid var(--line);padding-top:18px">
    <div class="section-head"><div><h3>Neon &amp; Electric group allocation</h3><p class="muted">Assign each team when the groups are final. You can leave teams unallocated until then.</p></div></div>
-   <div class="table-wrap"><table><thead><tr><th>Team</th><th>Players</th><th>Group</th><th></th></tr></thead><tbody id="admin-group-rows"><tr><td colspan="4">Loading group allocation...</td></tr></tbody></table></div>
+   <div class="table-wrap admin-list-wrap"><table><thead><tr><th>Team</th><th>Players</th><th>Group</th><th></th></tr></thead><tbody id="admin-group-rows"><tr><td colspan="4">Loading group allocation...</td></tr></tbody></table></div>
    <p class="field-help">A team cannot be moved to another group after a match result has been submitted. This protects the accuracy of the standings.</p>
   </section>
   <section class="section panel" style="border-top:1px solid var(--line);padding-top:18px">
@@ -615,7 +629,7 @@ async function refreshAdminTeams() {
       ? '<button type="button" class="danger" data-delete-team="' + escapeHtml(row.roster_team_id) + '">Remove</button>'
       : '';
     const rename = '<button type="button" class="soft" data-rename-team="' + escapeHtml(row.roster_team_id) + '" data-current-name="' + escapeHtml(row.roster_team_name) + '">Rename</button>';
-    return '<tr><td><strong>' + escapeHtml(row.roster_team_name) + '</strong></td><td>' + first + '</td><td>' + second + '</td><td>' + status + '</td><td><div class="actions">' + rename + remove + '</div></td></tr>';
+    return '<tr><td data-label="Team"><strong>' + escapeHtml(row.roster_team_name) + '</strong></td><td data-label="Player 1">' + first + '</td><td data-label="Player 2">' + second + '</td><td data-label="Registration">' + status + '</td><td data-label="Actions"><div class="actions">' + rename + remove + '</div></td></tr>';
   }).join("") : '<tr><td colspan="5"><div class="empty">No teams added yet. Add your team names above.</div></td></tr>';
 
   document.querySelectorAll("[data-delete-team]").forEach(button => {
@@ -798,7 +812,7 @@ async function refreshAdminGroups() {
       '<option value="Neon"' + (team.group_name === "Neon" ? ' selected' : '') + '>Neon</option>',
       '<option value="Electric"' + (team.group_name === "Electric" ? ' selected' : '') + '>Electric</option>'
     ].join("");
-    return '<tr><td><strong>' + escapeHtml(team.team_name) + '</strong></td><td>' + Number(team.registered_players) + '/2</td><td><select data-team-group="' + escapeHtml(team.team_id) + '">' + opts + '</select></td><td><button type="button" class="soft" data-save-team-group="' + escapeHtml(team.team_id) + '">Save</button></td></tr>';
+    return '<tr><td data-label="Team"><strong>' + escapeHtml(team.team_name) + '</strong></td><td data-label="Players">' + Number(team.registered_players) + '/2</td><td data-label="Group"><select data-team-group="' + escapeHtml(team.team_id) + '">' + opts + '</select></td><td data-label="Action"><button type="button" class="soft" data-save-team-group="' + escapeHtml(team.team_id) + '">Save group</button></td></tr>';
   }).join("") : '<tr><td colspan="4"><div class="empty">Add teams first. They will appear here for group allocation.</div></td></tr>';
 
   document.querySelectorAll("[data-save-team-group]").forEach(button => {
