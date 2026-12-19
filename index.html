@@ -434,6 +434,7 @@ async function refreshPlayerTeam() {
   }
   const myTeam = (myRows || [])[0];
   currentTeam = myTeam || null;
+  if (myTeam?.my_group_name) activeLeaderboardGroup = myTeam.my_group_name;
   if (myTeam) {
     $("my-team-assigned").hidden = false;
     $("team-choice").hidden = true;
