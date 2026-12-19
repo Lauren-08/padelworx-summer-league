@@ -14,7 +14,7 @@ Create a project on Supabase and choose the Free plan. Save the database passwor
 
 The SQL creates profiles, an administrator allowlist, teams and two-slot team membership, plus the secure functions used by the website. It deliberately does not assign any team to Neon or Electric.
 
-After the original setup has completed, also run the follow-on migration `supabase/migrations/002_team_names_and_backup.sql` in SQL Editor. This enables teammate-visible player names, team renaming and the admin-only backup export. Do not skip this migration.
+After the original setup has completed, run the follow-on migrations in order in SQL Editor:\n- `supabase/migrations/002_team_names_and_backup.sql` enables teammate-visible player names, team renaming and the first admin backup export.\n- `supabase/migrations/003_groups_results_leaderboard.sql` adds Neon/Electric allocation, self-arranged match result submission, opposing-team confirmation/disputes, live group leaderboards and backups that include match results.\nDo not skip either migration.
 
 ## 3. Approve the first administrator privately
 In Supabase **SQL Editor**, run this separate statement, replacing the placeholder with the approved administrator's email address:
