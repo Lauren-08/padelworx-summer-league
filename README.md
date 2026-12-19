@@ -1,30 +1,32 @@
 # Padelworx Summer League
 
-Mobile-first progressive web app prototype for the Padelworx Summer League.
+Mobile-first Padelworx Summer League portal.
 
-## Current prototype
-- Branded mobile navigation: Overview, Leaderboard, Results and Rules.
-- Two separate group leaderboards: Neon and Electric.
-- 33 placeholder teams for layout testing (17 Neon and 16 Electric). Replace these with the actual team names and admin-approved group allocations before the league goes live.
-- Points are calculated from confirmed three-set results:
-  - 3–0 win = 4 points; 0–3 loss = 1 point.
-  - 2–1 win = 3 points; 1–2 loss = 2 points.
-- Leaderboard columns include played, wins, losses, sets for, sets against, set difference and points.
-- Rankings sort by points, then set difference, then wins, then team name.
-- Result submission includes opponent selection, actual played date and three set scores.
-- Sample approve/dispute interaction for local interface testing.
-- Demo data is saved only in the current browser's localStorage.
+## Current build
+- Single sign-in / create-profile screen for everyone.
+- Supabase Auth email + password sign-in and registration.
+- Server-side role assignment: allowlisted email addresses become Admin; all new users default to Player.
+- Admin team manager supports bulk creation and shows the two player slots for each team.
+- Players can select an available team. Each team has two places; the database transaction prevents overbooking, and a full team disappears from the available list.
+- Group allocation is intentionally deferred. Teams will be allocated to Neon or Electric by an administrator closer to the league start.
+- Leaderboard and Results tabs remain in place but show a setup message until groups/matches are ready.
 
-## Publishing
-GitHub Pages is configured to publish from the `main` branch root. The expected public test address is:
-https://lauren-08.github.io/padelworx-summer-league/
+## Required one-time setup
+See [Supabase setup instructions](supabase/SETUP.md).
 
-## Important limitations
-This is a front-end prototype, **not production-ready**. It has no secure email authentication, no server-side admin/player permission checks, no shared database, no cross-device score approval and no automated backups. The 33 team names and 17/16 split are placeholders. Do not enter real player details or match results yet.
+1. Create a free Supabase project.
+2. Run `supabase/setup.sql` in Supabase SQL Editor.
+3. Add the first administrator's email to `public.admin_allowlist` privately in the Supabase SQL Editor, before that person registers. Do not place the email in this public repository.
+4. Configure Supabase Auth Site URL and redirect URL as `https://lauren-08.github.io/padelworx-summer-league/`.
+5. Copy the project URL and public publishable/anon key into `supabase-config.js`.
 
-## Planned production architecture
-- GitHub Pages for static hosting.
-- Supabase Auth and Postgres for secure login and league data.
-- Server-side authorization / row-level security; new accounts default to Player.
-- Admin role allowlist, with admin users assigned explicitly.
-- Audit events and scheduled/exportable backups.
+## Security
+- The browser contains only the Supabase publishable/anon key. This key is not a secret; Postgres Row Level Security protects the data.
+- Never place a Supabase `service_role` or secret key in GitHub or browser code.
+- Admin access is checked against the database role, not user-editable signup fields or client-side flags.
+- Direct team registration is blocked. Players must use the `join_team` database function, which locks the team row and atomically assigns a free slot.
+- Only admins can read full player rosters or add/remove teams.
+- Do not use real player accounts until the Supabase project is connected and the setup SQL has completed successfully.
+
+## Free-tier note
+Supabase currently offers a $0 Free plan, subject to usage limits and inactivity pausing. Confirm current terms on the [Supabase pricing page](https://supabase.com/pricing).
