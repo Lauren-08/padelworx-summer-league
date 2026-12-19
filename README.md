@@ -22,3 +22,7 @@ This is a front-end prototype, **not production-ready**. It has no secure email 
 - Server-side authorization / row-level security. New accounts default to Player.
 - Allowlisted admin role assignment; first admin: Lauren's approved admin email (configured securely during backend setup, not in client code).
 - Audit events and scheduled/exportable backups.
+
+
+## GitHub Pages publishing
+The site is published from the `main` branch root (`/`). After enabling Pages, GitHub may take several minutes to make the first deployment available. Check the repository's Actions tab for the `pages build and deployment` run.
