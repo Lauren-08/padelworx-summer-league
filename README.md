@@ -10,6 +10,7 @@ Mobile-first Padelworx Summer League 2027 portal.
 - Either registered teammate can rename their team's unique name. Both teammates can see the two registered player names.
 - Team registration uses one temporary admin-created placeholder per pair. The first player joins and renames it to the pair's chosen team name; their partner refreshes the available list and joins that renamed team.
 - Admins can also rename teams and see the full player roster.
+- The player-facing Overview includes a directory of teams with at least one registered player, showing player names and Neon/Electric allocation when set. It does not expose email addresses.
 - Available teams are hidden from the player selection list once both places are reserved.
 - Admins can assign registered teams to Neon or Electric at any time before their first submitted match.
 - Teams arrange their own matches. The app does not generate fixtures or schedule games.
@@ -25,8 +26,9 @@ Mobile-first Padelworx Summer League 2027 portal.
 1. Complete the original setup in [supabase/setup.sql](supabase/setup.sql).
 2. Run [002_team_names_and_backup.sql](supabase/migrations/002_team_names_and_backup.sql) in Supabase SQL Editor.
 3. Run [003_groups_results_leaderboard.sql](supabase/migrations/003_groups_results_leaderboard.sql) in Supabase SQL Editor.
-4. Add the first administrator email to `public.admin_allowlist` privately in Supabase, before that user registers.
-5. Configure the Padelworx website URL in Supabase Auth redirect settings.
+4. Run [004_player_team_directory.sql](supabase/migrations/004_player_team_directory.sql) in Supabase SQL Editor to enable the player-facing team directory.
+5. Add the first administrator email to `public.admin_allowlist` privately in Supabase, before that user registers.
+6. Configure the Padelworx website URL in Supabase Auth redirect settings.
 
 ## Backups
 An administrator can sign in, open Overview → Team management → Data backups, and download:
