@@ -1,7 +1,7 @@
 -- Padelworx Summer League migration 003
 -- Admin group allocation, self-arranged match results, confirmation/disputes,
 -- group leaderboards and match-inclusive backups.
--- Run AFTER migrations 001/setup.sql and 002_team_names_and_backup.sql.
+-- Run AFTER supabase/setup.sql and supabase/migrations/002_team_names_and_backup.sql.
 
 begin;
 
