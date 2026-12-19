@@ -803,8 +803,13 @@ function showView(view) {
     else button.removeAttribute("aria-current");
   });
 
-  if (view === "leaderboard") loadLeaderboard(activeLeaderboardGroup);
-  if (view === "results") refreshResults();
+  if (view === "leaderboard" || view === "results") {
+    refreshPlayerTeam().then(() => {
+      if (currentTeam?.my_group_name) activeLeaderboardGroup = currentTeam.my_group_name;
+      if (view === "leaderboard") loadLeaderboard(activeLeaderboardGroup);
+      if (view === "results") refreshResults();
+    });
+  }
   return true;
 }
 
