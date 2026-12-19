@@ -401,6 +401,7 @@ async function refreshAdminTeams() {
       } else {
         setAppMessage("Empty team removed.", "success");
         await refreshAdminTeams();
+        await refreshAdminGroups();
       }
     });
   });
@@ -420,6 +421,7 @@ async function refreshAdminTeams() {
       } else {
         setAppMessage("Team name updated to " + nextName.trim() + ".", "success");
         await refreshAdminTeams();
+        await refreshAdminGroups();
         await refreshPlayerTeam();
       }
     });
@@ -473,7 +475,10 @@ async function refreshPlayerTeam() {
       } else {
         setAppMessage("Your team name has been updated.", "success");
         await refreshPlayerTeam();
-        if (currentProfile?.role === "admin") await refreshAdminTeams();
+        if (currentProfile?.role === "admin") {
+          await refreshAdminTeams();
+          await refreshAdminGroups();
+        }
       }
     });
     return;
@@ -908,6 +913,7 @@ $("add-teams-form").addEventListener("submit", async event => {
   $("team-names").value = "";
   setAppMessage(uniqueNames.length + " team(s) added. Players can now choose from the available list.", "success");
   await refreshAdminTeams();
+  await refreshAdminGroups();
   await refreshPlayerTeam();
 });
 
