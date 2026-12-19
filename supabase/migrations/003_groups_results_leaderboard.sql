@@ -374,8 +374,8 @@ begin
     select
       m.submitter_team_id as team_id,
       (case when (m.set1_for > m.set1_against)::integer + (m.set2_for > m.set2_against)::integer + (m.set3_for > m.set3_against)::integer >= 2 then 1 else 0 end)::integer as wins,
-      3 - ((m.set1_for > m.set1_against)::integer + (m.set2_for > m.set2_against)::integer + (m.set3_for > m.set3_against)::integer) as sets_won,
-      ((m.set1_for > m.set1_against)::integer + (m.set2_for > m.set2_against)::integer + (m.set3_for > m.set3_against)::integer) as sets_lost,
+      ((m.set1_for > m.set1_against)::integer + (m.set2_for > m.set2_against)::integer + (m.set3_for > m.set3_against)::integer) as sets_won,
+      3 - ((m.set1_for > m.set1_against)::integer + (m.set2_for > m.set2_against)::integer + (m.set3_for > m.set3_against)::integer) as sets_lost,
       case
         when (m.set1_for > m.set1_against)::integer + (m.set2_for > m.set2_against)::integer + (m.set3_for > m.set3_against)::integer = 3 then 4
         when (m.set1_for > m.set1_against)::integer + (m.set2_for > m.set2_against)::integer + (m.set3_for > m.set3_against)::integer = 2 then 3
@@ -387,8 +387,8 @@ begin
     select
       m.opponent_team_id,
       (case when (m.set1_for < m.set1_against)::integer + (m.set2_for < m.set2_against)::integer + (m.set3_for < m.set3_against)::integer >= 2 then 1 else 0 end)::integer,
+      ((m.set1_for < m.set1_against)::integer + (m.set2_for < m.set2_against)::integer + (m.set3_for < m.set3_against)::integer),
       3 - ((m.set1_for < m.set1_against)::integer + (m.set2_for < m.set2_against)::integer + (m.set3_for < m.set3_against)::integer),
-      (m.set1_for < m.set1_against)::integer + (m.set2_for < m.set2_against)::integer + (m.set3_for < m.set3_against)::integer,
       case
         when (m.set1_for < m.set1_against)::integer + (m.set2_for < m.set2_against)::integer + (m.set3_for < m.set3_against)::integer = 3 then 4
         when (m.set1_for < m.set1_against)::integer + (m.set2_for < m.set2_against)::integer + (m.set3_for < m.set3_against)::integer = 2 then 3
