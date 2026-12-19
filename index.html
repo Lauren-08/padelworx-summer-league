@@ -672,6 +672,49 @@ async function refreshAdminMatches() {
   });
 }
 
+
+async function refreshLeagueData() {
+  if (!client || !currentUser) return;
+  await loadLeaderboard(activeLeaderboardGroup);
+  await refreshResults();
+}
+
+document.querySelectorAll("[data-leaderboard-group]").forEach(button => {
+  button.addEventListener("click", () => loadLeaderboard(button.dataset.leaderboardGroup));
+});
+
+$("match-result-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!currentTeam?.my_group_name) return setAppMessage("Your team must be allocated to a group first.", "error");
+  const date = $("match-played-on").value;
+  const opponentId = $("match-opponent").value;
+  const scores = [1,2,3].flatMap(n => [
+    Number($("match-set" + n + "-for").value),
+    Number($("match-set" + n + "-against").value)
+  ]);
+  if (!date || !opponentId) return setAppMessage("Choose the date played and an opposing team.", "error");
+  if (!scores.every(Number.isInteger) || !scoreIsValid(scores[0],scores[1]) || !scoreIsValid(scores[2],scores[3]) || !scoreIsValid(scores[4],scores[5])) {
+    return setAppMessage("Enter three valid full-set scores. Examples: 6–4, 4–6, 7–5.", "error");
+  }
+  const button = $("match-result-form").querySelector('button[type="submit"]');
+  button.disabled = true;
+  const { error } = await client.rpc("submit_match_result", {
+    p_opponent_team_id: opponentId,
+    p_played_on: date,
+    p_set1_for: scores[0], p_set1_against: scores[1],
+    p_set2_for: scores[2], p_set2_against: scores[3],
+    p_set3_for: scores[4], p_set3_against: scores[5]
+  });
+  button.disabled = false;
+  if (error) {
+    setAppMessage("Result was not submitted: " + error.message, "error");
+  } else {
+    setAppMessage("Result submitted. The opposing team must confirm it before points are added.", "success");
+    $("match-result-form").reset();
+    await refreshResults();
+  }
+});
+
 async function loadProfile(user) {
   currentUser = user;
   const { data: profile, error } = await client
@@ -700,8 +743,12 @@ async function loadProfile(user) {
   $("player-team-panel").hidden = false;
   setAppMessage("Signed in as " + (profile.full_name || profile.email) + ". " +
     (profile.role === "admin" ? "You can now build the team list." : "Choose your team below."), "success");
-  if (profile.role === "admin") await refreshAdminTeams();
+  if (profile.role === "admin") {
+    await refreshAdminTeams();
+    await refreshAdminGroups();
+  }
   await refreshPlayerTeam();
+  await refreshLeagueData();
   showView("overview");
 }
 
@@ -725,6 +772,8 @@ function showView(view) {
     else button.removeAttribute("aria-current");
   });
 
+  if (view === "leaderboard") loadLeaderboard(activeLeaderboardGroup);
+  if (view === "results") refreshResults();
   return true;
 }
 
