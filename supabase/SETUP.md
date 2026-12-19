@@ -29,7 +29,7 @@ Do this in Supabase, not in GitHub. The address must be allowlisted before the f
 
 ## 4. Configure email login and redirects
 In Supabase, open **Authentication → URL Configuration**:
-- Site URL: `https://lauren-08.github.io/padelworx-summer-league/`
+- Site URL: `https://lauren-08.github.io/padelworx-leagues/`
 - Add that same URL to the Redirect URLs list.
 
 Open **Authentication → Sign In / Providers** (the exact menu label may vary) and make sure Email is enabled. Keep email confirmation enabled so new accounts verify their email before signing in.
