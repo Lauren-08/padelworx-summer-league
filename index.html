@@ -267,8 +267,8 @@ async function getAdminBackup() {
   const { data, error } = await client.rpc("admin_export_backup");
   if (error) throw new Error(error.message);
   const backup = Array.isArray(data) ? data[0] : data;
-  if (!backup || !Array.isArray(backup.teams) || !Array.isArray(backup.profiles)) {
-    throw new Error("The backup response was incomplete. Check that migration 002 has been run in Supabase.");
+  if (!backup || !Array.isArray(backup.teams) || !Array.isArray(backup.profiles) || !Array.isArray(backup.match_results)) {
+    throw new Error("The backup response was incomplete. Check that migration 003 has been run in Supabase.");
   }
   return backup;
 }
@@ -285,9 +285,9 @@ $("download-json-backup").addEventListener("click", async () => {
     const backup = await getAdminBackup();
     const filename = "padelworx-backup-" + backupTimestamp() + ".json";
     downloadBlob(filename, JSON.stringify(backup, null, 2), "application/json;charset=utf-8");
-    $("backup-status").textContent = "Backup downloaded: " + backup.teams.length + " teams and " + backup.profiles.length + " profiles. Match scores will be included once results are stored in Supabase.";
+    $("backup-status").textContent = "Full backup downloaded: " + backup.teams.length + " teams, " + backup.profiles.length + " profiles and " + backup.match_results.length + " match results.";
   } catch (error) {
-    $("backup-status").textContent = "Backup failed: " + error.message + " Make sure migration 002 has been run in Supabase.";
+    $("backup-status").textContent = "Backup failed: " + error.message + " Make sure migrations 002 and 003 have been run in Supabase.";
   } finally {
     button.disabled = false;
   }
@@ -303,10 +303,11 @@ $("download-roster-csv").addEventListener("click", async () => {
     backup.teams.forEach(team => {
       const players = Array.isArray(team.players) ? team.players : [];
       if (!players.length) {
-        rows.push([team.name, "", "", "", team.created_at || ""]);
+        rows.push([team.name, team.group || "", "", "", "", team.created_at || ""]);
       } else {
         players.forEach(player => rows.push([
           team.name,
+          team.group || "",
           player.slot,
           player.full_name || "",
           player.email || "",
@@ -316,13 +317,13 @@ $("download-roster-csv").addEventListener("click", async () => {
     });
     const csvCell = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
     const csv = [
-      ["Team name", "Player slot", "Player name", "Email address", "Registered at"],
+      ["Team name", "Group", "Player slot", "Player name", "Email address", "Registered at"],
       ...rows
     ].map(row => row.map(csvCell).join(",")).join("\r\n");
     downloadBlob("padelworx-team-roster-" + backupTimestamp() + ".csv", "\uFEFF" + csv, "text/csv;charset=utf-8");
     $("backup-status").textContent = "Roster downloaded: " + backup.teams.length + " teams and " + rows.filter(row => row[1] !== "").length + " player registrations.";
   } catch (error) {
-    $("backup-status").textContent = "Roster export failed: " + error.message + " Make sure migration 002 has been run in Supabase.";
+    $("backup-status").textContent = "Roster export failed: " + error.message + " Make sure migrations 002 and 003 have been run in Supabase.";
   } finally {
     button.disabled = false;
   }
