@@ -1,6 +1,6 @@
-# Padelworx Summer League
+# Padelworx Summer League 2027
 
-Mobile-first Padelworx Summer League portal.
+Mobile-first Padelworx Summer League 2027 portal.
 
 ## Current build
 - Single sign-in / create-profile screen for everyone.
