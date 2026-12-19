@@ -403,6 +403,7 @@ async function refreshPlayerTeam() {
     return;
   }
   const myTeam = (myRows || [])[0];
+  currentTeam = myTeam || null;
   if (myTeam) {
     $("my-team-assigned").hidden = false;
     $("team-choice").hidden = true;
@@ -415,6 +416,7 @@ async function refreshPlayerTeam() {
       : "Waiting for teammate";
     $("my-team-assigned").innerHTML =
       '<div class="notice success"><strong>Your team: ' + escapeHtml(myTeam.my_team_name) + '</strong><br>' +
+      'Group: <strong>' + escapeHtml(myTeam.my_group_name || "Not allocated yet") + '</strong><br>' +
       'Team places filled: ' + Number(myTeam.registered_players) + '/2. ' +
       (isFull ? 'Your team is complete.' : 'One more player can select this same team name to complete your team.') +
       '</div>' +
@@ -446,6 +448,7 @@ async function refreshPlayerTeam() {
     return;
   }
 
+  currentTeam = null;
   $("my-team-assigned").hidden = true;
   $("team-choice").hidden = false;
   const { data: available, error: availableError } = await client.rpc("available_teams");
