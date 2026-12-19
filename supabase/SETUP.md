@@ -14,6 +14,8 @@ Create a project on Supabase and choose the Free plan. Save the database passwor
 
 The SQL creates profiles, an administrator allowlist, teams and two-slot team membership, plus the secure functions used by the website. It deliberately does not assign any team to Neon or Electric.
 
+After the original setup has completed, also run the follow-on migration `supabase/migrations/002_team_names_and_backup.sql` in SQL Editor. This enables teammate-visible player names, team renaming and the admin-only backup export. Do not skip this migration.
+
 ## 3. Approve the first administrator privately
 In Supabase **SQL Editor**, run this separate statement, replacing the placeholder with the approved administrator's email address:
 
@@ -69,4 +71,8 @@ Commit the file. GitHub Pages will automatically publish the change.
 - A team with one player stays in the available list for the teammate.
 - A team with two players is removed from the available list.
 - Only an administrator can add or remove empty teams.
+- A registered member can rename their own team; administrators can rename any team.
+- Either teammate can see the two player names on their own team.
+- Administrators can download a private JSON backup and CSV roster from Overview → Team management → Data backups.
+- The current export includes profiles, teams and memberships. Match scores will be added after the results database is implemented.
 - Neon/Electric group allocation will be added later.
