@@ -575,6 +575,7 @@ begin
       set2_for = p_set2_for, set2_against = p_set2_against,
       set3_for = p_set3_for, set3_against = p_set3_against,
       status = case when p_confirm then 'confirmed' else status end,
+      dispute_reason = case when p_confirm then null else dispute_reason end,
       responded_by = case when p_confirm then auth.uid() else responded_by end,
       responded_at = case when p_confirm then now() else responded_at end,
       admin_updated_by = auth.uid(),
