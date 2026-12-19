@@ -1,5 +1,5 @@
-const CACHE_NAME = "padelworx-shell-v3";
-const CORE_ASSETS = ["./", "./index.html", "./manifest.webmanifest"];
+const CACHE_NAME = "padelworx-shell-v4";
+const CORE_ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./assets/padelworx-logo.webp"];
 
 self.addEventListener("install", event => {
   self.skipWaiting();
