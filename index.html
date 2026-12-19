@@ -62,13 +62,13 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
 <header id="site-header" hidden>
  <div class="brand"><img class="brand-logo" src="./assets/padelworx-logo.webp" alt="Padelworx logo"><div class="brand-caption">SUMMER<br>LEAGUE</div></div>
  <nav aria-label="Main navigation">
-  <button class="active" data-view="overview">Overview</button><button data-view="leaderboard">Leaderboard</button><button data-view="results">Results</button><button data-view="rules">Rules</button>
+  <button type="button" class="active" data-view="overview" aria-current="page">Overview</button><button type="button" data-view="leaderboard">Leaderboard</button><button type="button" data-view="results">Results</button><button type="button" data-view="rules">Rules</button>
  </nav>
  <div class="account-tools"><span id="account-role" class="pill role-label"></span><span id="account-email" class="account-email"></span><button class="soft" id="sign-out">Sign out</button></div>
 </header>
 
 <main id="app-main" hidden>
- <section class="hero"><div><div class="eyebrow">The season starts here</div><h1>Bring the energy.<br>Own the court.</h1><p>Team registration is open. Group allocation will happen closer to league start.</p></div><div class="hero-actions"><span class="tag">TEAM SIGN-UP</span><span class="tag">33 TEAMS</span></div></section>
+ <section class="hero"><div><div class="eyebrow">The season starts here</div><h1>Bring the energy.<br>Own the court.</h1><p>Team registration is open. Group allocation will happen closer to league start.</p></div><div class="hero-actions"><span class="tag">TEAM SIGN-UP</span></div></section>
  <div id="app-message" class="notice" role="status" aria-live="polite">Welcome to the Padelworx Summer League.</div>
 
  <section id="admin-panel" class="section panel admin-section" hidden>
@@ -308,16 +308,45 @@ async function loadProfile(user) {
 }
 
 function showView(view) {
-  document.querySelectorAll(".view").forEach(el => { el.hidden = el.id !== "view-" + view; });
-  document.querySelectorAll("nav [data-view]").forEach(button =>
-    button.classList.toggle("active", button.dataset.view === view)
-  );
+  const target = document.getElementById("view-" + view);
+  if (!target) {
+    console.warn("Padelworx: requested page was not found:", view);
+    return false;
+  }
+
+  document.querySelectorAll("main .view").forEach(section => {
+    const isActive = section === target;
+    section.hidden = !isActive;
+    section.setAttribute("aria-hidden", String(!isActive));
+  });
+
+  document.querySelectorAll("#site-header nav [data-view]").forEach(button => {
+    const isActive = button.dataset.view === view;
+    button.classList.toggle("active", isActive);
+    if (isActive) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+
+  return true;
 }
-document.querySelectorAll("nav [data-view]").forEach(button =>
-  button.addEventListener("click", () => showView(button.dataset.view))
-);
+
+// Delegate navigation clicks from the nav container. This is resilient if
+// the header is shown after sign-in or the buttons are later re-rendered.
+const mainNav = document.querySelector("#site-header nav");
+if (mainNav) {
+  mainNav.addEventListener("click", event => {
+    const button = event.target.closest("button[data-view]");
+    if (!button || !mainNav.contains(button)) return;
+    event.preventDefault();
+    showView(button.dataset.view);
+  });
+}
+
 document.querySelectorAll("[data-go]").forEach(button =>
-  button.addEventListener("click", () => showView(button.dataset.go))
+  button.addEventListener("click", event => {
+    event.preventDefault();
+    showView(button.dataset.go);
+  })
 );
 
 $("login-form").addEventListener("submit", async event => {
