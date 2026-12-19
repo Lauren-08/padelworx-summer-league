@@ -138,7 +138,7 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
 
  <section class="view" id="view-leaderboard" hidden>
   <section class="section panel">
-   <div class="section-head"><div><h2>League leaderboards</h2><p class="muted">Only confirmed match results count towards points.</p></div></div>
+   <div class="section-head"><div><h2>League leaderboards</h2><p class="muted">Only confirmed match results count towards points. Pages refresh automatically while open.</p></div></div>
    <div class="leaderboard-tabs"><button type="button" class="secondary" data-leaderboard-group="Neon" aria-pressed="true">NEON</button><button type="button" class="soft" data-leaderboard-group="Electric" aria-pressed="false">ELECTRIC</button></div>
    <div id="leaderboard-content" style="margin-top:16px"><div class="empty">Group standings will appear once teams have been allocated and results confirmed.</div></div>
   </section>
@@ -163,7 +163,7 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
    </form>
   </section>
   <section class="section panel">
-   <div class="section-head"><div><h2>Results &amp; confirmations</h2><p class="muted">Confirmed group results are visible to everyone in that group. Pending results are visible to the teams involved.</p></div></div>
+   <div class="section-head"><div><h2>Results &amp; confirmations</h2><p class="muted">Confirmed group results are visible to everyone in that group. Pending results are visible to the teams involved. This page refreshes automatically while open.</p></div></div>
    <div id="league-results-list"><div class="empty">Loading match results...</div></div>
   </section>
   <section id="admin-match-panel" class="section panel admin-section" hidden>
@@ -972,6 +972,12 @@ async function startApp() {
   else if (data.session?.user) await loadProfile(data.session.user);
 }
 startApp();
+window.setInterval(() => {
+  if (!currentUser) return;
+  if (!$("view-leaderboard").hidden) loadLeaderboard(activeLeaderboardGroup);
+  if (!$("view-results").hidden) refreshResults();
+}, 60000);
+
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
