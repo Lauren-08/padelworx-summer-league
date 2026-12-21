@@ -29,8 +29,8 @@ Mobile-first Padelworx Summer League 2027 portal.
 3. Run [003_groups_results_leaderboard.sql](supabase/migrations/003_groups_results_leaderboard.sql) in Supabase SQL Editor.
 4. Run [004_player_team_directory.sql](supabase/migrations/004_player_team_directory.sql) in Supabase SQL Editor to enable the player-facing team directory.
 5. Run [005_admin_match_centre.sql](supabase/migrations/005_admin_match_centre.sql) in Supabase SQL Editor to enable secure administrator match-result entry.
-5. Add the first administrator email to `public.admin_allowlist` privately in Supabase, before that user registers.
-6. Configure the Padelworx website URL in Supabase Auth redirect settings.
+6. Add the first administrator email to `public.admin_allowlist` privately in Supabase, before that user registers.
+7. Configure the Padelworx website URL in Supabase Auth redirect settings.
 
 ## Backups
 An administrator can sign in, open Overview → Team management → Data backups, and download:
