@@ -147,7 +147,7 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
 <header id="site-header" hidden>
  <div class="brand"><img class="brand-logo" src="./assets/padelworx-logo.webp" alt="Padelworx logo"><div class="brand-caption">SUMMER<br>LEAGUE 2027</div></div>
  <nav aria-label="Main navigation">
-  <button type="button" class="active" data-view="overview" aria-current="page">Overview</button><button type="button" data-view="leaderboard">Leaderboard</button><button type="button" data-view="results">Results</button><button type="button" data-view="playoffs">Playoffs</button><button type="button" data-view="rules">Rules</button>
+  <button type="button" class="active" data-view="overview" aria-current="page">Overview</button><button type="button" data-view="leaderboard">Leaderboard</button><button type="button" data-view="match-centre">Match Centre</button><button type="button" data-view="playoffs">Playoffs</button><button type="button" data-view="rules">Rules</button>
  </nav>
  <div class="account-tools"><span id="account-role" class="pill role-label"></span><span id="account-email" class="account-email"></span><button class="soft" id="sign-out">Sign out</button></div>
 </header>
@@ -223,9 +223,14 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
   </section>
  </section>
 
- <section class="view" id="view-results" hidden>
-  <section class="section panel" id="match-entry-panel">
-   <div class="section-head"><div><h2>Submit a match result</h2><p class="muted">Arrange and play your own match. Then record the actual score here.</p></div><span class="pill pending">Team submission</span></div>
+ <section class="view" id="view-match-centre" hidden>
+  <section class="hero">
+   <div><div class="eyebrow">Match Centre</div><h1>Every match.<br>Every result.</h1><p>Record scores, confirm results and keep the Neon and Electric leaderboards up to date.</p></div>
+   <div class="hero-actions"><span class="tag">MATCH CONTROL</span></div>
+  </section>
+
+  <section class="section panel" id="player-match-entry-panel">
+   <div class="section-head"><div><h2>Submit a match result</h2><p class="muted">After your match, one player from your team records the date and all three set scores.</p></div><span class="pill pending">Player submission</span></div>
    <div id="match-entry-message" class="notice">Your team must be allocated to Neon or Electric before you can submit a result.</div>
    <form id="match-result-form" hidden>
     <div class="form-grid">
@@ -241,13 +246,48 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
     <div class="form-actions"><button type="submit" class="secondary">Submit result for confirmation</button></div>
    </form>
   </section>
-  <section class="section panel">
-   <div class="section-head"><div><h2>Results &amp; confirmations</h2><p class="muted">Confirmed group results are visible to everyone in that group. Pending results are visible to the teams involved. This page refreshes automatically while open.</p></div></div>
-   <div id="league-results-list"><div class="empty">Loading match results...</div></div>
+
+  <section id="admin-match-entry-panel" class="section panel admin-section" hidden>
+   <div class="section-head"><div><div class="eyebrow" style="color:var(--blue)">Administrator tools</div><h2>Record a match result</h2><p class="muted">Enter a result on behalf of either team. The opposing team will still be asked to confirm it.</p></div><span class="pill role-label">ADMIN ACCESS</span></div>
+   <form id="admin-match-result-form">
+    <div class="form-grid">
+     <label>Group<select id="admin-match-group" required><option value="Neon">Neon</option><option value="Electric">Electric</option></select></label>
+     <label>Date played<input type="date" id="admin-match-played-on" required></label>
+     <label>Team reporting the result<select id="admin-match-submit-team" required><option value="">Choose a team</option></select></label>
+     <label>Opposing team<select id="admin-match-opponent-team" required><option value="">Choose an opponent</option></select></label>
+    </div>
+    <p class="field-help">Scores are entered from the perspective of the selected reporting team. Both teams must belong to the selected group and each pairing can only have one result.</p>
+    <div class="match-score-grid">
+     <div class="match-score-set"><strong>Set 1</strong><div class="score-inputs"><label>Reporting team<input type="number" id="admin-match-set1-for" min="0" max="7" required></label><label>Opponent<input type="number" id="admin-match-set1-against" min="0" max="7" required></label></div></div>
+     <div class="match-score-set"><strong>Set 2</strong><div class="score-inputs"><label>Reporting team<input type="number" id="admin-match-set2-for" min="0" max="7" required></label><label>Opponent<input type="number" id="admin-match-set2-against" min="0" max="7" required></label></div></div>
+     <div class="match-score-set"><strong>Set 3</strong><div class="score-inputs"><label>Reporting team<input type="number" id="admin-match-set3-for" min="0" max="7" required></label><label>Opponent<input type="number" id="admin-match-set3-against" min="0" max="7" required></label></div></div>
+    </div>
+    <div class="form-actions"><button type="submit" class="secondary">Record result for confirmation</button></div>
+   </form>
+   <p class="field-help">Admin-entered results remain pending until confirmed by the opposing team or explicitly confirmed by an administrator.</p>
   </section>
+
+  <section id="player-match-results-panel">
+   <section class="section panel">
+    <div class="section-head"><div><h2>Awaiting confirmation</h2><p class="muted">Check scores submitted by your team or confirm a result entered by your opponents.</p></div></div>
+    <div id="league-pending-list"><div class="empty">Loading results awaiting confirmation...</div></div>
+   </section>
+   <section class="section panel">
+    <div class="section-head"><div><h2>Match history</h2><p class="muted">Confirmed results from your allocated group.</p></div></div>
+    <div id="league-history-list"><div class="empty">Confirmed matches will appear here.</div></div>
+   </section>
+  </section>
+
   <section id="admin-match-panel" class="section panel admin-section" hidden>
-   <div class="section-head"><div><h2>Administrator result management</h2><p class="muted">Review disputed results, correct dates or scores, and confirm results where needed.</p></div></div>
-   <div id="admin-match-list"><div class="empty">Loading results...</div></div>
+   <div class="section-head"><div><div class="eyebrow" style="color:var(--blue)">Administrator overview</div><h2>All match results</h2><p class="muted">Confirm or dispute scores, review issues, and edit match dates or set scores.</p></div></div>
+   <section class="section">
+    <div class="section-head"><h3>Awaiting confirmation / disputed</h3></div>
+    <div id="admin-pending-list"><div class="empty">Loading pending matches...</div></div>
+   </section>
+   <section class="section">
+    <div class="section-head"><h3>Confirmed match history</h3></div>
+    <div id="admin-history-list"><div class="empty">Confirmed matches will appear here.</div></div>
+   </section>
   </section>
  </section>
 
@@ -429,6 +469,7 @@ let currentUser = null;
 let currentProfile = null;
 let currentTeam = null;
 let activeLeaderboardGroup = "Neon";
+let adminGroupTeams = [];
 
 function setAuthMessage(message, kind) {
   const el = $("auth-message");
@@ -784,14 +825,49 @@ async function refreshTeamDirectory() {
 
 $("refresh-team-directory").addEventListener("click", refreshTeamDirectory);
 
+function populateAdminMatchTeamOptions() {
+  const groupSelect = $("admin-match-group");
+  const submitSelect = $("admin-match-submit-team");
+  const opponentSelect = $("admin-match-opponent-team");
+  if (!groupSelect || !submitSelect || !opponentSelect) return;
+  const selectedGroup = groupSelect.value || "Neon";
+  const eligible = adminGroupTeams.filter(team => team.group_name === selectedGroup);
+  const previousSubmit = submitSelect.value;
+  const previousOpponent = opponentSelect.value;
+  const optionList = '<option value="">Choose a team</option>' + eligible.map(team =>
+    '<option value="' + escapeHtml(team.team_id) + '">' + escapeHtml(team.team_name) + '</option>'
+  ).join("");
+  submitSelect.innerHTML = optionList;
+  if (eligible.some(team => team.team_id === previousSubmit)) submitSelect.value = previousSubmit;
+  const submittingId = submitSelect.value;
+  opponentSelect.innerHTML = '<option value="">Choose an opponent</option>' + eligible
+    .filter(team => team.team_id !== submittingId)
+    .map(team => '<option value="' + escapeHtml(team.team_id) + '">' + escapeHtml(team.team_name) + '</option>')
+    .join("");
+  if (eligible.some(team => team.team_id === previousOpponent && team.team_id !== submittingId)) opponentSelect.value = previousOpponent;
+  const hasPair = eligible.length >= 2;
+  submitSelect.disabled = !hasPair;
+  opponentSelect.disabled = !hasPair || !submittingId;
+  if (!hasPair) {
+    submitSelect.innerHTML = '<option value="">At least two allocated teams are needed</option>';
+    opponentSelect.innerHTML = '<option value="">No eligible opponents</option>';
+  }
+}
+$("admin-match-group").addEventListener("change", populateAdminMatchTeamOptions);
+$("admin-match-submit-team").addEventListener("change", populateAdminMatchTeamOptions);
+
 async function refreshAdminGroups() {
   if (currentProfile?.role !== "admin") return;
   const { data, error } = await client.rpc("admin_group_roster");
   if (error) {
     $("admin-group-rows").innerHTML = '<tr><td colspan="4">Could not load group allocations: ' + escapeHtml(error.message) + '</td></tr>';
+    adminGroupTeams = [];
+    populateAdminMatchTeamOptions();
     return;
   }
   const rows = data || [];
+  adminGroupTeams = rows;
+  populateAdminMatchTeamOptions();
   $("admin-group-rows").innerHTML = rows.length ? rows.map(team => {
     const opts = [
       '<option value=""' + (!team.group_name ? ' selected' : '') + '>Not allocated</option>',
@@ -800,7 +876,6 @@ async function refreshAdminGroups() {
     ].join("");
     return '<tr><td><strong>' + escapeHtml(team.team_name) + '</strong></td><td>' + Number(team.registered_players) + '/2</td><td><select data-team-group="' + escapeHtml(team.team_id) + '">' + opts + '</select></td><td><button type="button" class="soft" data-save-team-group="' + escapeHtml(team.team_id) + '">Save</button></td></tr>';
   }).join("") : '<tr><td colspan="4"><div class="empty">Add teams first. They will appear here for group allocation.</div></td></tr>';
-
   document.querySelectorAll("[data-save-team-group]").forEach(button => {
     button.addEventListener("click", async () => {
       const teamId = button.dataset.saveTeamGroup;
@@ -837,13 +912,13 @@ function setScoreText(row) {
   return [row.set1_for + "-" + row.set1_against, row.set2_for + "-" + row.set2_against, row.set3_for + "-" + row.set3_against].join(" · ");
 }
 
-function renderLeagueResultCards(rows) {
-  if (!rows.length) return '<div class="empty">No match results have been submitted yet.</div>';
+function renderLeagueResultCards(rows, emptyText) {
+  if (!rows.length) return '<div class="empty">' + (emptyText || "No match results to show.") + '</div>';
   return rows.map(row => {
     const status = row.status === "confirmed"
       ? '<span class="pill confirmed">Confirmed</span>'
       : row.status === "disputed"
-        ? '<span class="pill pending">Disputed</span>'
+        ? '<span class="pill pending">Disputed · admin review</span>'
         : '<span class="pill pending">Awaiting confirmation</span>';
     const canRespond = currentTeam?.my_team_id === row.opponent_team_id && row.status === "pending_confirmation";
     const actions = canRespond
@@ -880,7 +955,18 @@ async function loadLeaderboard(groupName) {
 
 async function refreshResults() {
   if (!client || !currentUser) return;
-  $("admin-match-panel").hidden = currentProfile?.role !== "admin";
+  const isAdmin = currentProfile?.role === "admin";
+  $("player-match-entry-panel").hidden = isAdmin;
+  $("player-match-results-panel").hidden = isAdmin;
+  $("admin-match-entry-panel").hidden = !isAdmin;
+  $("admin-match-panel").hidden = !isAdmin;
+
+  if (isAdmin) {
+    await refreshAdminGroups();
+    await refreshAdminMatches();
+    return;
+  }
+
   if (currentTeam?.my_group_name) {
     $("match-entry-message").textContent = "Your team is in " + currentTeam.my_group_name + ". Arrange your match directly with an opponent in the same group, then enter all three set scores.";
     $("match-result-form").hidden = false;
@@ -906,9 +992,14 @@ async function refreshResults() {
 
   const { data: results, error } = await client.rpc("league_results");
   if (error) {
-    $("league-results-list").innerHTML = '<div class="notice warn">Could not load match results: ' + escapeHtml(error.message) + '</div>';
+    $("league-pending-list").innerHTML = '<div class="notice warn">Could not load match results: ' + escapeHtml(error.message) + '</div>';
+    $("league-history-list").innerHTML = "";
   } else {
-    $("league-results-list").innerHTML = renderLeagueResultCards(results || []);
+    const rows = results || [];
+    const pending = rows.filter(row => row.status !== "confirmed");
+    const history = rows.filter(row => row.status === "confirmed");
+    $("league-pending-list").innerHTML = renderLeagueResultCards(pending, "No matches are currently awaiting confirmation.");
+    $("league-history-list").innerHTML = renderLeagueResultCards(history, "No confirmed matches are recorded for your group yet.");
     document.querySelectorAll("[data-confirm-match]").forEach(button => {
       button.addEventListener("click", async () => {
         button.disabled = true;
@@ -939,28 +1030,55 @@ async function refreshResults() {
       });
     });
   }
-  if (currentProfile?.role === "admin") await refreshAdminMatches();
+}
+
+function renderAdminMatchCards(rows) {
+  if (!rows.length) return '<div class="empty">No matches in this section.</div>';
+  return rows.map(row => {
+    const status = row.status === "confirmed" ? "Confirmed" : row.status === "disputed" ? "Disputed" : "Awaiting confirmation";
+    const id = escapeHtml(row.match_id);
+    const confirm = row.status !== "confirmed"
+      ? '<button type="button" class="primary" data-admin-confirm-match="' + id + '" data-played-on="' + escapeHtml(row.played_on) + '" data-set1-for="' + Number(row.set1_for) + '" data-set1-against="' + Number(row.set1_against) + '" data-set2-for="' + Number(row.set2_for) + '" data-set2-against="' + Number(row.set2_against) + '" data-set3-for="' + Number(row.set3_for) + '" data-set3-against="' + Number(row.set3_against) + '">Confirm &amp; publish</button>'
+      : "";
+    return '<article class="match-card"><div class="match-card-head"><span class="muted">' + escapeHtml(row.group_name) + ' · Played ' + escapeHtml(row.played_on) + '</span><span class="pill ' + (row.status === "confirmed" ? "confirmed" : "pending") + '">' + status + '</span></div><div class="match-teams">' + escapeHtml(row.submitter_team_name) + ' vs ' + escapeHtml(row.opponent_team_name) + '</div><div class="match-scoreline">' + escapeHtml(setScoreText(row)) + '</div>' + (row.dispute_reason ? '<p class="notice warn">Dispute: ' + escapeHtml(row.dispute_reason) + '</p>' : '') +
+    '<div class="actions" style="margin-top:12px">' + confirm + '</div>' +
+    '<details class="admin-match-edit"><summary>Edit date or scores / resolve result</summary><form data-admin-edit-match="' + id + '" style="margin-top:12px"><div class="form-grid"><label>Date played<input type="date" name="played_on" value="' + escapeHtml(row.played_on) + '" required></label><label>Confirm after saving<select name="confirm"><option value="yes">Yes, confirm result</option><option value="no">Save changes without confirming</option></select></label></div><div class="match-score-grid">' +
+    [1,2,3].map(n => '<div class="match-score-set"><strong>Set ' + n + '</strong><div class="score-inputs"><label>Submitting team<input type="number" name="set' + n + '_for" min="0" max="7" value="' + Number(row['set' + n + '_for']) + '" required></label><label>Opponent<input type="number" name="set' + n + '_against" min="0" max="7" value="' + Number(row['set' + n + '_against']) + '" required></label></div></div>').join("") +
+    '</div><div class="form-actions"><button type="submit" class="secondary">Save admin changes</button></div></form></details></article>';
+  }).join("");
 }
 
 async function refreshAdminMatches() {
   const { data, error } = await client.rpc("admin_match_list");
   if (error) {
-    $("admin-match-list").innerHTML = '<div class="notice warn">Could not load administrator results: ' + escapeHtml(error.message) + '</div>';
+    $("admin-pending-list").innerHTML = '<div class="notice warn">Could not load administrator results: ' + escapeHtml(error.message) + '</div>';
+    $("admin-history-list").innerHTML = "";
     return;
   }
   const rows = data || [];
-  if (!rows.length) {
-    $("admin-match-list").innerHTML = '<div class="empty">No match results have been submitted yet.</div>';
-    return;
-  }
-  $("admin-match-list").innerHTML = rows.map(row => {
-    const status = row.status === "confirmed" ? "Confirmed" : row.status === "disputed" ? "Disputed" : "Awaiting confirmation";
-    const id = escapeHtml(row.match_id);
-    return '<article class="match-card"><div class="match-card-head"><span class="muted">' + escapeHtml(row.group_name) + ' · ' + escapeHtml(row.played_on) + '</span><span class="pill ' + (row.status === "confirmed" ? "confirmed" : "pending") + '">' + status + '</span></div><div class="match-teams">' + escapeHtml(row.submitter_team_name) + ' vs ' + escapeHtml(row.opponent_team_name) + '</div><div class="match-scoreline">' + escapeHtml(setScoreText(row)) + '</div>' + (row.dispute_reason ? '<p class="notice warn">Dispute: ' + escapeHtml(row.dispute_reason) + '</p>' : '') +
-    '<details class="admin-match-edit"><summary>Edit date or scores / resolve result</summary><form data-admin-edit-match="' + id + '" style="margin-top:12px"><div class="form-grid"><label>Date played<input type="date" name="played_on" value="' + escapeHtml(row.played_on) + '" required></label><label>Confirm after saving<select name="confirm"><option value="yes">Yes, confirm result</option><option value="no">Save changes without confirming</option></select></label></div><div class="match-score-grid">' +
-    [1,2,3].map(n => '<div class="match-score-set"><strong>Set ' + n + '</strong><div class="score-inputs"><label>Submitting team<input type="number" name="set' + n + '_for" min="0" max="7" value="' + Number(row['set' + n + '_for']) + '" required></label><label>Opponent<input type="number" name="set' + n + '_against" min="0" max="7" value="' + Number(row['set' + n + '_against']) + '" required></label></div></div>').join("") +
-    '</div><div class="form-actions"><button type="submit" class="secondary">Save admin changes</button></div></form></details></article>';
-  }).join("");
+  $("admin-pending-list").innerHTML = renderAdminMatchCards(rows.filter(row => row.status !== "confirmed"));
+  $("admin-history-list").innerHTML = renderAdminMatchCards(rows.filter(row => row.status === "confirmed"));
+
+  document.querySelectorAll("[data-admin-confirm-match]").forEach(button => {
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      const { error: confirmError } = await client.rpc("admin_update_match_result", {
+        p_match_id: button.dataset.adminConfirmMatch,
+        p_played_on: button.dataset.playedOn,
+        p_set1_for: Number(button.dataset.set1For),
+        p_set1_against: Number(button.dataset.set1Against),
+        p_set2_for: Number(button.dataset.set2For),
+        p_set2_against: Number(button.dataset.set2Against),
+        p_set3_for: Number(button.dataset.set3For),
+        p_set3_against: Number(button.dataset.set3Against),
+        p_confirm: true
+      });
+      if (confirmError) setAppMessage("Match could not be confirmed: " + confirmError.message, "error");
+      else setAppMessage("Match confirmed and published to the group leaderboard.", "success");
+      await refreshResults();
+      await loadLeaderboard(activeLeaderboardGroup);
+    });
+  });
 
   document.querySelectorAll("[data-admin-edit-match]").forEach(form => {
     form.addEventListener("submit", async event => {
@@ -999,6 +1117,46 @@ async function refreshLeagueData() {
 
 document.querySelectorAll("[data-leaderboard-group]").forEach(button => {
   button.addEventListener("click", () => loadLeaderboard(button.dataset.leaderboardGroup));
+});
+
+$("admin-match-result-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (currentProfile?.role !== "admin") return setAppMessage("Administrator access required.", "error");
+  const submitTeamId = $("admin-match-submit-team").value;
+  const opponentTeamId = $("admin-match-opponent-team").value;
+  const date = $("admin-match-played-on").value;
+  const scores = [1,2,3].flatMap(n => [
+    Number($("admin-match-set" + n + "-for").value),
+    Number($("admin-match-set" + n + "-against").value)
+  ]);
+  if (!submitTeamId || !opponentTeamId || submitTeamId === opponentTeamId || !date) {
+    return setAppMessage("Choose the group, both teams and the date played.", "error");
+  }
+  if (!scores.every(Number.isInteger) || !scoreIsValid(scores[0],scores[1]) || !scoreIsValid(scores[2],scores[3]) || !scoreIsValid(scores[4],scores[5])) {
+    return setAppMessage("Enter three valid full-set scores. Examples: 6–4, 4–6, 7–5.", "error");
+  }
+  const button = $("admin-match-result-form").querySelector('button[type="submit"]');
+  button.disabled = true;
+  const { error } = await client.rpc("admin_submit_match_result", {
+    p_submitter_team_id: submitTeamId,
+    p_opponent_team_id: opponentTeamId,
+    p_played_on: date,
+    p_set1_for: scores[0], p_set1_against: scores[1],
+    p_set2_for: scores[2], p_set2_against: scores[3],
+    p_set3_for: scores[4], p_set3_against: scores[5]
+  });
+  button.disabled = false;
+  if (error) {
+    const hint = error.message?.includes("admin_submit_match_result")
+      ? " Run supabase/migrations/005_admin_match_centre.sql in Supabase SQL Editor first."
+      : "";
+    setAppMessage("Admin result was not recorded: " + error.message + hint, "error");
+  } else {
+    $("admin-match-result-form").reset();
+    populateAdminMatchTeamOptions();
+    setAppMessage("Match result recorded and sent to the opposing team for confirmation.", "success");
+    await refreshResults();
+  }
 });
 
 $("match-result-form").addEventListener("submit", async event => {
@@ -1092,11 +1250,11 @@ function showView(view) {
 
   if (view === "overview") refreshTeamDirectory();
 
-  if (view === "leaderboard" || view === "results") {
+  if (view === "leaderboard" || view === "match-centre") {
     refreshPlayerTeam().then(() => {
       if (currentTeam?.my_group_name) activeLeaderboardGroup = currentTeam.my_group_name;
       if (view === "leaderboard") loadLeaderboard(activeLeaderboardGroup);
-      if (view === "results") refreshResults();
+      if (view === "match-centre") refreshResults();
     });
   }
   return true;
@@ -1268,7 +1426,7 @@ window.setInterval(() => {
   if (!currentUser) return;
   if (!$("view-overview").hidden) refreshTeamDirectory();
   if (!$("view-leaderboard").hidden) loadLeaderboard(activeLeaderboardGroup);
-  if (!$("view-results").hidden) refreshResults();
+  if (!$("view-match-centre").hidden) refreshResults();
 }, 60000);
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
