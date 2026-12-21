@@ -15,18 +15,20 @@ Mobile-first Padelworx Summer League 2027 portal.
 - Admins can assign registered teams to Neon or Electric at any time before their first submitted match.
 - Teams arrange their own matches. The app does not generate fixtures or schedule games.
 - One player submits the actual match date and three full-set game scores; a player from the opposing team confirms or disputes the result.
+- Admins can also record results on behalf of either team from Match Centre; admin-entered results remain pending for opposing-team confirmation unless the administrator confirms and publishes them.
+- Match Centre separates results awaiting confirmation/dispute from confirmed match history. Admins can confirm pending or disputed results and correct match dates/scores.
 - Only confirmed results count towards the group leaderboards. Each group-stage team pairing can have one recorded match.
-- Admins can review disputed results and correct match dates/scores.
 - Admin-only exports: full JSON backup (including results), team-roster CSV and match-results CSV.
 - The Playoffs tab explains the two-bracket knockout format: 16-team Main Championship (top 8 per group) and 18-team Backdraw/Plate (two preliminary play-in matches, then a 16-team bracket).
 - The Playoffs page is currently a format preview. Official bracket generation, playoff score entry and automatic advancement are a later implementation phase.
-- Overview contains the registration/management panels; Leaderboard, Results, Playoffs and Rules show only their own page content.
+- Overview contains the registration/management panels; Leaderboard, Match Centre, Playoffs and Rules show only their own page content.
 
 ## Supabase setup
 1. Complete the original setup in [supabase/setup.sql](supabase/setup.sql).
 2. Run [002_team_names_and_backup.sql](supabase/migrations/002_team_names_and_backup.sql) in Supabase SQL Editor.
 3. Run [003_groups_results_leaderboard.sql](supabase/migrations/003_groups_results_leaderboard.sql) in Supabase SQL Editor.
 4. Run [004_player_team_directory.sql](supabase/migrations/004_player_team_directory.sql) in Supabase SQL Editor to enable the player-facing team directory.
+5. Run [005_admin_match_centre.sql](supabase/migrations/005_admin_match_centre.sql) in Supabase SQL Editor to enable secure administrator match-result entry.
 5. Add the first administrator email to `public.admin_allowlist` privately in Supabase, before that user registers.
 6. Configure the Padelworx website URL in Supabase Auth redirect settings.
 
@@ -44,7 +46,7 @@ Exports contain personal information such as player names and email addresses. K
 - Team rename checks that the caller is a team member or administrator.
 - Group assignment and result actions enforce administrator/team permissions inside database functions.
 - Team registration reserves one of two places atomically using a database function.
-- Run setup.sql and migrations 002 and 003 before using group allocation and results with the live league. Run migration 004 to enable the player-facing team directory.
+- Run setup.sql and migrations 002 and 003 before using group allocation and player result submission with the live league. Run migration 004 to enable the player-facing team directory and migration 005 to enable administrator match entry.
 
 ## League phases
 Group-stage results are supported. The quarter-final, semi-final and final playoff workflow will be added as a separate phase before playoffs begin.
