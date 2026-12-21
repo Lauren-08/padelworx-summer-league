@@ -18,6 +18,7 @@ After the original setup has completed, run the follow-on migrations in order in
 - `supabase/migrations/002_team_names_and_backup.sql` enables teammate-visible player names, team renaming and the first admin backup export.
 - `supabase/migrations/003_groups_results_leaderboard.sql` adds Neon/Electric allocation, self-arranged match result submission, opposing-team confirmation/disputes, live group leaderboards and backups that include match results.
 - `supabase/migrations/004_player_team_directory.sql` adds the signed-in player directory showing registered team names, player names and group allocations without exposing email addresses.
+- `supabase/migrations/005_admin_match_centre.sql` adds secure admin-only match result entry between two allocated teams in the same group. Admin-entered results wait for opposing-team confirmation; admins can also confirm and publish results from Match Centre.
 Do not skip a migration.
 
 ## 3. Approve the first administrator privately
