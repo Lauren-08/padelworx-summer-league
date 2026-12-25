@@ -19,6 +19,7 @@ After the original setup has completed, run the follow-on migrations in order in
 - `supabase/migrations/003_groups_results_leaderboard.sql` adds Neon/Electric allocation, self-arranged match result submission, opposing-team confirmation/disputes, live group leaderboards and backups that include match results.
 - `supabase/migrations/004_player_team_directory.sql` adds the signed-in player directory showing registered team names, player names and group allocations without exposing email addresses.
 - `supabase/migrations/005_admin_match_centre.sql` adds secure admin-only match result entry between two allocated teams in the same group. Admin-entered results wait for opposing-team confirmation; admins can also confirm and publish results from Match Centre.
+- `supabase/migrations/006_admin_player_team_allocation.sql` adds an administrator-only roster of registered players and lets admins assign unallocated players or move players between teams. Each team is limited to two players. Transfers are blocked if the source or destination team has a recorded match result.
 Do not skip a migration.
 
 ## 3. Approve the first administrator privately
@@ -30,14 +31,14 @@ values (lower('YOUR-ADMIN-EMAIL'))
 on conflict (email) do nothing;
 ```
 
-Do this in Supabase, not in GitHub. The address must be allowlisted before the first admin account is registered. When that person signs up with the same email address and confirms it, their profile is created with the Admin role. Everyone else defaults to Player.
+Do this in Supabase, not in GitHub. The address must be allowlisted before the first admin account is registered. When that person signs up with the same email address, their profile is created with the Admin role. Everyone else defaults to Player. If email confirmation is disabled, Supabase does not verify that a registrant owns the address they enter; keep the admin allowlist restricted and verify player identities through the league organisers.
 
 ## 4. Configure email login and redirects
 In Supabase, open **Authentication → URL Configuration**:
-- Site URL: `https://lauren-08.github.io/padelworx-summer-league/`
-- Add that same URL to the Redirect URLs list.
+- Site URL: `https://padelworx-summer-league.laurenr-6d9.workers.dev/`
+- Add that same URL to the Redirect URLs list. Keep the previous GitHub Pages redirect only while transitioning.
 
-Open **Authentication → Sign In / Providers** (the exact menu label may vary) and make sure Email is enabled. Keep email confirmation enabled so new accounts verify their email before signing in.
+Open **Authentication → Sign In / Providers** and make sure Email is enabled. Email confirmation is currently disabled to avoid the built-in email sender's low rate limit. With confirmation off, players can sign in immediately, but the email address is not verified. Before public registration, organisers must check that each account belongs to the correct player; re-enable confirmation only after a suitable SMTP provider is configured.
 
 ## 5. Connect the website
 In Supabase, open **Project Settings → API** (or **API Keys**):
@@ -50,12 +51,12 @@ Edit `supabase-config.js` in this GitHub repository and replace:
 
 The publishable/anon key is designed for browser use when RLS is correctly configured. **Never copy a service_role key or a secret key into this file.**
 
-Commit the file. GitHub Pages will automatically publish the change.
+Commit the file. Cloudflare Workers Builds automatically deploys changes from the `main` branch.
 
 ## 6. Test the admin flow
 1. Open the published Padelworx URL.
-2. Choose Create profile and register using the approved administrator email.
-3. Confirm the email from the inbox.
+2. Choose Create profile and register using the approved administrator email (or sign in if the admin account already exists).
+3. If email confirmation is enabled, confirm the email from the inbox.
 4. Return to Padelworx and sign in.
 5. The header should show ADMIN, and Team management should appear.
 6. Add a few sample team names, one per line.
@@ -63,7 +64,7 @@ Commit the file. GitHub Pages will automatically publish the change.
 ## 7. Test player registration
 1. Open a private/incognito browser window.
 2. Create a test player profile using a different email address.
-3. Confirm the email and sign in.
+3. If email confirmation is enabled, confirm the email, then sign in. If it is disabled, sign in immediately; organisers must independently verify the player's identity.
 4. Select an open team.
 5. In a second private browser/session, create a second player profile and select that same team. The first place is reserved, so it remains available with one place left.
 6. Once the second player joins, the team disappears from available teams. A third test player should not be able to join it, even by submitting a stale selection.
@@ -77,6 +78,8 @@ Commit the file. GitHub Pages will automatically publish the change.
 - A team with two players is removed from the available list.
 - Only an administrator can add or remove empty teams.
 - A registered member can rename their own team; administrators can rename any team.
+- Administrators can assign an unallocated registered player or transfer a player to another team from Overview → Team management → Manual player allocation.
+- Manual transfers are blocked if either the player's current team or the destination team has a recorded match result, to protect league history.
 - Either teammate can see the two player names on their own team.
 - Administrators can download a private JSON backup and CSV roster from Overview → Team management → Data backups.
 - The current export includes profiles, teams and memberships. Match scores will be added after the results database is implemented.
