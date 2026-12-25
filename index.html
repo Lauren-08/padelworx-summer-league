@@ -172,6 +172,16 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
   <div class="team-list-head"><h3>Team registration overview</h3><p class="muted">Player names and email addresses are visible to administrators only.</p></div>
   <div class="table-wrap"><table><thead><tr><th>Team</th><th>Player 1</th><th>Player 2</th><th>Status</th><th></th></tr></thead><tbody id="admin-team-rows"><tr><td colspan="5">Loading teams...</td></tr></tbody></table></div>
   <section class="section panel" style="border-top:1px solid var(--line);padding-top:18px">
+   <div class="section-head"><div><h3>Manual player allocation</h3><p class="muted">Assign a registered player who has not selected a team yet, or move a player to the correct team to fix duplicate registrations.</p></div></div>
+   <form id="admin-player-allocation-form" class="form-grid">
+    <label>Registered player<select id="admin-move-player" required><option value="">Loading registered players...</option></select></label>
+    <label>Destination team<select id="admin-move-target" required disabled><option value="">Choose a player first</option></select></label>
+    <p class="field-help" id="admin-player-allocation-help" style="grid-column:1/-1">Choose a player to see their current team and available destinations. Each team can have two players.</p>
+    <div class="form-actions" style="grid-column:1/-1"><button type="submit" class="secondary" id="admin-player-allocation-submit" disabled>Assign / move player</button></div>
+   </form>
+   <p class="field-help">For league-record accuracy, a player cannot be moved if their current team or destination team already has a match result recorded. After moving everyone, you can remove the now-empty duplicate team using the existing Remove button above.</p>
+  </section>
+  <section class="section panel" style="border-top:1px solid var(--line);padding-top:18px">
    <div class="section-head"><div><h3>Neon &amp; Electric group allocation</h3><p class="muted">Assign each team when the groups are final. You can leave teams unallocated until then.</p></div></div>
    <div class="table-wrap"><table><thead><tr><th>Team</th><th>Players</th><th>Group</th><th></th></tr></thead><tbody id="admin-group-rows"><tr><td colspan="4">Loading group allocation...</td></tr></tbody></table></div>
    <p class="field-help">A team cannot be moved to another group after a match result has been submitted. This protects the accuracy of the standings.</p>
@@ -470,6 +480,8 @@ let currentProfile = null;
 let currentTeam = null;
 let activeLeaderboardGroup = "Neon";
 let adminGroupTeams = [];
+let adminTeamRoster = [];
+let adminPlayerRoster = [];
 
 function setAuthMessage(message, kind) {
   const el = $("auth-message");
@@ -634,6 +646,7 @@ async function refreshAdminTeams() {
     return;
   }
   const rows = data || [];
+  adminTeamRoster = rows;
   const count = rows.length;
   const full = rows.filter(row => Number(row.registered_players) >= 2).length;
   const places = rows.reduce((sum, row) => sum + Number(row.registered_players || 0), 0);
@@ -695,7 +708,128 @@ async function refreshAdminTeams() {
       }
     });
   });
+  await refreshAdminPlayerAllocation();
 }
+
+function populateAdminPlayerDestinations() {
+  const playerSelect = $("admin-move-player");
+  const targetSelect = $("admin-move-target");
+  const submitButton = $("admin-player-allocation-submit");
+  const help = $("admin-player-allocation-help");
+  if (!playerSelect || !targetSelect || !submitButton || !help) return;
+
+  const player = adminPlayerRoster.find(row => row.player_user_id === playerSelect.value);
+  if (!player) {
+    targetSelect.innerHTML = '<option value="">Choose a player first</option>';
+    targetSelect.disabled = true;
+    submitButton.disabled = true;
+    help.textContent = "Choose a player to see their current team and available destinations.";
+    return;
+  }
+
+  const destinations = adminTeamRoster.filter(team =>
+    team.roster_team_id !== player.current_team_id &&
+    Number(team.registered_players || 0) < 2
+  );
+
+  targetSelect.innerHTML = '<option value="">Choose destination team</option>' + destinations.map(team =>
+    '<option value="' + escapeHtml(team.roster_team_id) + '">' +
+    escapeHtml(team.roster_team_name) + ' · ' +
+    Number(team.registered_players || 0) + '/2 players</option>'
+  ).join("");
+  targetSelect.disabled = destinations.length === 0;
+  submitButton.disabled = destinations.length === 0;
+
+  if (player.current_team_name) {
+    help.textContent = "Currently assigned to " + player.current_team_name +
+      " (Player " + player.current_slot + "). Choose a team with an open place.";
+  } else {
+    help.textContent = "This player is not currently assigned to a team. Choose a team with an open place.";
+  }
+}
+
+async function refreshAdminPlayerAllocation() {
+  if (currentProfile?.role !== "admin") return;
+
+  const playerSelect = $("admin-move-player");
+  const { data, error } = await client.rpc("admin_player_roster");
+  if (error) {
+    adminPlayerRoster = [];
+    playerSelect.innerHTML = '<option value="">Manual allocation unavailable</option>';
+    playerSelect.disabled = true;
+    $("admin-move-target").innerHTML = '<option value="">Database migration 006 required</option>';
+    $("admin-move-target").disabled = true;
+    $("admin-player-allocation-submit").disabled = true;
+    $("admin-player-allocation-help").textContent =
+      "Run supabase/migrations/006_admin_player_team_allocation.sql in Supabase SQL Editor to enable manual player allocation. " +
+      error.message;
+    return;
+  }
+
+  adminPlayerRoster = data || [];
+  playerSelect.innerHTML = '<option value="">Choose a registered player</option>' + adminPlayerRoster.map(player => {
+    const currentTeam = player.current_team_name
+      ? "Currently: " + player.current_team_name + " · Player " + player.current_slot
+      : "Not assigned to a team";
+    return '<option value="' + escapeHtml(player.player_user_id) + '">' +
+      escapeHtml(player.player_name) + ' · ' + escapeHtml(player.player_email) +
+      ' — ' + escapeHtml(currentTeam) + '</option>';
+  }).join("");
+  playerSelect.disabled = adminPlayerRoster.length === 0;
+
+  if (!adminPlayerRoster.length) {
+    playerSelect.innerHTML = '<option value="">No registered players yet</option>';
+  }
+  populateAdminPlayerDestinations();
+}
+
+$("admin-move-player").addEventListener("change", populateAdminPlayerDestinations);
+
+$("admin-player-allocation-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (currentProfile?.role !== "admin") {
+    return setAppMessage("Administrator access required.", "error");
+  }
+
+  const userId = $("admin-move-player").value;
+  const targetTeamId = $("admin-move-target").value;
+  const player = adminPlayerRoster.find(row => row.player_user_id === userId);
+  const target = adminTeamRoster.find(row => row.roster_team_id === targetTeamId);
+  if (!player || !target) {
+    return setAppMessage("Choose a registered player and a destination team.", "error");
+  }
+
+  const sourceText = player.current_team_name
+    ? "Move " + player.player_name + " from " + player.current_team_name + " to " + target.roster_team_name + "?"
+    : "Assign " + player.player_name + " to " + target.roster_team_name + "?";
+  if (!confirm(sourceText + "\\n\\nThe destination team must have an open place. This change is blocked if either team has match results recorded.")) return;
+
+  const button = $("admin-player-allocation-submit");
+  button.disabled = true;
+  const { error } = await client.rpc("admin_move_team_member", {
+    p_user_id: userId,
+    p_target_team_id: targetTeamId
+  });
+
+  if (error) {
+    setAppMessage("Player allocation was not changed: " + error.message, "error");
+    await refreshAdminPlayerAllocation();
+    return;
+  }
+
+  setAppMessage(
+    player.current_team_name
+      ? player.player_name + " moved from " + player.current_team_name + " to " + target.roster_team_name + "."
+      : player.player_name + " assigned to " + target.roster_team_name + ".",
+    "success"
+  );
+
+  await refreshAdminTeams();
+  await refreshAdminGroups();
+  await refreshPlayerTeam();
+  await refreshTeamDirectory();
+  await refreshLeagueData();
+});
 
 async function refreshPlayerTeam() {
   const { data: myRows, error: myError } = await client.rpc("my_team");
