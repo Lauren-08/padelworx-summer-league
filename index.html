@@ -802,7 +802,7 @@ $("admin-player-allocation-form").addEventListener("submit", async event => {
   const sourceText = player.current_team_name
     ? "Move " + player.player_name + " from " + player.current_team_name + " to " + target.roster_team_name + "?"
     : "Assign " + player.player_name + " to " + target.roster_team_name + "?";
-  if (!confirm(sourceText + "\\n\\nThe destination team must have an open place. This change is blocked if either team has match results recorded.")) return;
+  if (!confirm(sourceText + "\n\nThe destination team must have an open place. This change is blocked if either team has match results recorded.")) return;
 
   const button = $("admin-player-allocation-submit");
   button.disabled = true;
