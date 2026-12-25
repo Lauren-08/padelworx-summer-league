@@ -10,6 +10,7 @@ Mobile-first Padelworx Summer League 2027 portal.
 - Either registered teammate can rename their team's unique name. Both teammates can see the two registered player names.
 - Team registration uses one temporary admin-created placeholder per pair. The first player joins and renames it to the pair's chosen team name; their partner refreshes the available list and joins that renamed team.
 - Admins can also rename teams and see the full player roster.
+- Admins can manually assign registered players who have not selected a team and move players between teams to correct duplicate registrations. Each team remains limited to two players; moves are blocked once either affected team has a recorded match result.
 - The player-facing Overview includes a directory of teams with at least one registered player, showing player names and Neon/Electric allocation when set. It does not expose email addresses.
 - Available teams are hidden from the player selection list once both places are reserved.
 - Admins can assign registered teams to Neon or Electric at any time before their first submitted match.
@@ -29,8 +30,9 @@ Mobile-first Padelworx Summer League 2027 portal.
 3. Run [003_groups_results_leaderboard.sql](supabase/migrations/003_groups_results_leaderboard.sql) in Supabase SQL Editor.
 4. Run [004_player_team_directory.sql](supabase/migrations/004_player_team_directory.sql) in Supabase SQL Editor to enable the player-facing team directory.
 5. Run [005_admin_match_centre.sql](supabase/migrations/005_admin_match_centre.sql) in Supabase SQL Editor to enable secure administrator match-result entry.
-6. Add the first administrator email to `public.admin_allowlist` privately in Supabase, before that user registers.
-7. Configure the Padelworx website URL in Supabase Auth redirect settings.
+6. Run [006_admin_player_team_allocation.sql](supabase/migrations/006_admin_player_team_allocation.sql) in Supabase SQL Editor to let administrators assign unallocated players or move players between teams. Transfers are blocked when either affected team already has a recorded match result.
+7. Add the first administrator email to `public.admin_allowlist` privately in Supabase, before that user registers.
+8. Configure the Cloudflare production URL in Supabase Auth redirect settings.
 
 ## Backups
 An administrator can sign in, open Overview → Team management → Data backups, and download:
@@ -46,6 +48,7 @@ Exports contain personal information such as player names and email addresses. K
 - Team rename checks that the caller is a team member or administrator.
 - Group assignment and result actions enforce administrator/team permissions inside database functions.
 - Team registration reserves one of two places atomically using a database function.
+- Manual player assignment and transfers are performed by a server-side administrator-only function. It enforces the two-player limit and protects teams with recorded match history.
 - Run setup.sql and migrations 002 and 003 before using group allocation and player result submission with the live league. Run migration 004 to enable the player-facing team directory and migration 005 to enable administrator match entry.
 
 ## League phases
