@@ -121,6 +121,7 @@ label{display:block;font-size:12px;color:var(--muted);font-weight:750}input,sele
   <div class="auth-brand"><img src="./assets/padelworx-logo.webp" alt="Padelworx logo"><small>SUMMER LEAGUE 2027</small></div>
   <h1>League access</h1>
   <p class="auth-intro">Sign in to manage or join your Padelworx team.</p>
+  <div id="team-invite-notice" class="notice" hidden><strong>You've received a partner invitation! 🎾</strong><br>Sign in or create your player profile. We'll ask you to confirm the invitation before adding you to your partner's team.</div>
   <div class="auth-switch"><button type="button" class="active" data-auth-mode="signin">Sign in</button><button type="button" data-auth-mode="signup">Create profile</button></div>
   <form id="login-form" class="auth-form">
    <label>Email address<input type="email" id="login-email" autocomplete="email" required placeholder="you@example.com"></label>
@@ -481,6 +482,15 @@ let currentTeam = null;
 let activeLeaderboardGroup = "Neon";
 let adminGroupTeams = [];
 let adminTeamRoster = [];
+let pendingTeamInviteToken = (() => {
+  const token = new URLSearchParams(window.location.search).get("invite");
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token || "")
+    ? token
+    : null;
+})();
+let invitePromptHandled = false;
+let inviteProcessing = false;
+if (pendingTeamInviteToken) $("team-invite-notice").hidden = false;
 let adminPlayerRoster = [];
 
 function setAuthMessage(message, kind) {
@@ -499,7 +509,9 @@ function escapeHtml(value) {
   }[ch]));
 }
 function appRedirectUrl() {
-  return window.location.origin + window.location.pathname;
+  const url = new URL(window.location.origin + window.location.pathname);
+  if (pendingTeamInviteToken) url.searchParams.set("invite", pendingTeamInviteToken);
+  return url.toString();
 }
 function setAuthMode(mode) {
   $("login-form").hidden = mode !== "signin";
@@ -861,7 +873,10 @@ async function refreshPlayerTeam() {
       '<div class="panel"><div class="muted">PLAYER 2</div><strong>' + playerTwo + '</strong></div></div>' +
       '<form id="rename-my-team-form" class="form-grid"><label>Team name<input id="my-team-new-name" type="text" maxlength="60" minlength="2" value="' + escapeHtml(myTeam.my_team_name) + '" required></label>' +
       '<div style="display:flex;align-items:end"><button type="submit" class="soft">Update team name</button></div></form>' +
-      '<p class="field-help">Either registered teammate can update this unique team name. Once you have chosen the final name, send it to your partner so they can refresh the team list and select it.</p>';
+      (isFull
+        ? '<p class="field-help">Your team is complete. Both player places are filled.</p>'
+        : '<div class="notice"><strong>Invite your partner</strong><br>Once your team name is final, copy a private invitation link and send it to your partner. The link can be used once and expires after 7 days.<div class="actions" style="margin-top:10px"><button type="button" class="secondary" id="create-team-invite">Copy partner invite link</button></div><p class="field-help" id="team-invite-status" role="status" aria-live="polite"></p></div>') +
+      '<p class="field-help">Either registered teammate can update this unique team name.</p>';
     $("rename-my-team-form").addEventListener("submit", async event => {
       event.preventDefault();
       const nextName = $("my-team-new-name").value.trim();
@@ -885,6 +900,38 @@ async function refreshPlayerTeam() {
         }
       }
     });
+    if (!isFull) {
+      $("create-team-invite").addEventListener("click", async () => {
+        const button = $("create-team-invite");
+        const status = $("team-invite-status");
+        button.disabled = true;
+        status.textContent = "Preparing your invitation link...";
+        const { data, error } = await client.rpc("create_team_invite");
+        button.disabled = false;
+
+        if (error) {
+          status.textContent = "Could not create the invitation. Make sure migration 007 has been run in Supabase. " + error.message;
+          return;
+        }
+
+        const invite = Array.isArray(data) ? data[0] : data;
+        if (!invite?.invite_token) {
+          status.textContent = "The invitation could not be created. Please refresh and try again.";
+          return;
+        }
+
+        const inviteUrl = new URL(window.location.origin + window.location.pathname);
+        inviteUrl.searchParams.set("invite", invite.invite_token);
+        try {
+          await navigator.clipboard.writeText(inviteUrl.toString());
+          status.textContent = "Copied! Send the link to your partner. It expires in 7 days and can only be used once.";
+          setAppMessage("Partner invitation link copied for " + (invite.team_name || myTeam.my_team_name) + ".", "success");
+        } catch (copyError) {
+          window.prompt("Copy this partner invitation link:", inviteUrl.toString());
+          status.textContent = "The invitation is ready. Copy it from the box above and send it to your partner.";
+        }
+      });
+    }
     return;
   }
 
@@ -1325,6 +1372,35 @@ $("match-result-form").addEventListener("submit", async event => {
   }
 });
 
+async function acceptPendingTeamInvite() {
+  if (!pendingTeamInviteToken || inviteProcessing || !currentUser) return false;
+  inviteProcessing = true;
+
+  const { data, error } = await client.rpc("redeem_team_invite", {
+    p_invite_token: pendingTeamInviteToken
+  });
+  inviteProcessing = false;
+
+  if (error) {
+    setAppMessage("The partner invitation could not be accepted: " + error.message, "error");
+    return false;
+  }
+
+  const joined = Array.isArray(data) ? data[0] : data;
+  pendingTeamInviteToken = null;
+  $("team-invite-notice").hidden = true;
+  const cleanUrl = new URL(window.location.href);
+  cleanUrl.searchParams.delete("invite");
+  window.history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+
+  setAppMessage(
+    "Welcome! You have joined " + (joined?.joined_team_name || "your partner's team") +
+    ". Your team now has " + (joined?.registered_players || 2) + " of 2 player places filled.",
+    "success"
+  );
+  return true;
+}
+
 async function loadProfile(user) {
   currentUser = user;
   const { data: profile, error } = await client
@@ -1353,6 +1429,19 @@ async function loadProfile(user) {
   $("player-team-panel").hidden = false;
   setAppMessage("Signed in as " + (profile.full_name || profile.email) + ". " +
     (profile.role === "admin" ? "You can now build the team list." : "Choose your team below."), "success");
+  if (pendingTeamInviteToken && !invitePromptHandled) {
+    invitePromptHandled = true;
+    const accepted = confirm(
+      "You are signed in as " + (profile.full_name || profile.email) +
+      " (" + profile.email + ").\\n\\nAccept this partner invitation using this account? " +
+      "This will add this account to your partner's team."
+    );
+    if (accepted) {
+      await acceptPendingTeamInvite();
+    } else {
+      setAppMessage("Partner invitation not accepted. If the wrong account is signed in, sign out and reopen the invitation link.", "warn");
+    }
+  }
   if (profile.role === "admin") {
     await refreshAdminTeams();
     await refreshAdminGroups();
@@ -1464,6 +1553,7 @@ $("sign-out").addEventListener("click", async () => {
   currentUser = null;
   currentProfile = null;
   currentTeam = null;
+  invitePromptHandled = false;
   $("site-header").hidden = true;
   $("app-main").hidden = true;
   $("auth-view").hidden = false;
