@@ -146,13 +146,9 @@ begin
   where t.id = v_team_id
   for update;
 
-  -- Serialize this account's invitation acceptances across different teams.
-  perform 1
-  from public.profiles p
-  where p.id = auth.uid()
-  for update;
-
-  if not found then
+  if not exists (
+    select 1 from public.profiles p where p.id = auth.uid()
+  ) then
     raise exception 'Your player profile could not be found.';
   end if;
 
@@ -217,8 +213,13 @@ begin
          redeemed_at = now()
    where id = v_invite_id;
 
-  insert into public.team_members(team_id, user_id, slot)
-  values (v_team_id, auth.uid(), v_slot);
+  begin
+    insert into public.team_members(team_id, user_id, slot)
+    values (v_team_id, auth.uid(), v_slot);
+  exception
+    when unique_violation then
+      raise exception 'This account has already joined a team. Contact an administrator if your allocation needs to change.';
+  end;
 
   return query
   select v_team_id, v_team_name,
