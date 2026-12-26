@@ -20,6 +20,7 @@ After the original setup has completed, run the follow-on migrations in order in
 - `supabase/migrations/004_player_team_directory.sql` adds the signed-in player directory showing registered team names, player names and group allocations without exposing email addresses.
 - `supabase/migrations/005_admin_match_centre.sql` adds secure admin-only match result entry between two allocated teams in the same group. Admin-entered results wait for opposing-team confirmation; admins can also confirm and publish results from Match Centre.
 - `supabase/migrations/006_admin_player_team_allocation.sql` adds an administrator-only roster of registered players and lets admins assign unallocated players or move players between teams. Each team is limited to two players. Transfers are blocked if the source or destination team has a recorded match result.
+- `supabase/migrations/007_partner_invites.sql` adds single-use partner invitation links. Links expire after seven days and automatically fill the invited team's second player place after the recipient signs in or creates an account and confirms acceptance.
 Do not skip a migration.
 
 ## 3. Approve the first administrator privately
@@ -72,7 +73,8 @@ Commit the file. Cloudflare Workers Builds automatically deploys changes from th
 ## Registration rules
 - One profile can belong to only one team.
 - Each team has exactly two player places.
-- Both players select the same team name independently.
+- The first player can copy a single-use partner invitation link from their team panel. The partner opens it, signs in or creates a profile, confirms acceptance, and is assigned to the same team automatically.
+- Both players may still select the same team name independently if they are not using an invitation.
 - The database enforces the two-person limit atomically, including simultaneous selections.
 - A team with one player stays in the available list for the teammate.
 - A team with two players is removed from the available list.
@@ -80,6 +82,7 @@ Commit the file. Cloudflare Workers Builds automatically deploys changes from th
 - A registered member can rename their own team; administrators can rename any team.
 - Administrators can assign an unallocated registered player or transfer a player to another team from Overview → Team management → Manual player allocation.
 - Manual transfers are blocked if either the player's current team or the destination team has a recorded match result, to protect league history.
+- Partner invitation links are private, single-use and expire after seven days. The app asks the signed-in recipient to confirm before accepting, and the database checks that the inviter is still on the team and that the team has an open place.
 - Either teammate can see the two player names on their own team.
 - Administrators can download a private JSON backup and CSV roster from Overview → Team management → Data backups.
 - The current export includes profiles, teams and memberships. Match scores will be added after the results database is implemented.
