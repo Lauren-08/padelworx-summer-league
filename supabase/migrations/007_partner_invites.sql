@@ -138,8 +138,15 @@ begin
     raise exception 'This invitation link is not valid.';
   end if;
 
-  -- Lock the recipient profile first to prevent the same account accepting
-  -- two different invitations at the same time.
+  -- Team lock order matches create_team_invite and the normal team join flow.
+  -- Lock the team before the recipient profile so this transaction uses the
+  -- same team-then-membership order as a normal join_team operation.
+  perform 1
+  from public.teams t
+  where t.id = v_team_id
+  for update;
+
+  -- Serialize this account's invitation acceptances across different teams.
   perform 1
   from public.profiles p
   where p.id = auth.uid()
@@ -148,12 +155,6 @@ begin
   if not found then
     raise exception 'Your player profile could not be found.';
   end if;
-
-  -- Team lock order matches create_team_invite and the normal team join flow.
-  perform 1
-  from public.teams t
-  where t.id = v_team_id
-  for update;
 
   select ti.created_by
     into v_created_by
