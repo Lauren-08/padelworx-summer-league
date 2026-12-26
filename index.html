@@ -1433,7 +1433,7 @@ async function loadProfile(user) {
     invitePromptHandled = true;
     const accepted = confirm(
       "You are signed in as " + (profile.full_name || profile.email) +
-      " (" + profile.email + ").\\n\\nAccept this partner invitation using this account? " +
+      " (" + profile.email + ").\n\nAccept this partner invitation using this account? " +
       "This will add this account to your partner's team."
     );
     if (accepted) {
